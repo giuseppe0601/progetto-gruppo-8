@@ -100,7 +100,7 @@ public class Aula {
      * @param capienza nuova capienza, deve essere maggiore di zero
      * @throws DatiNonValidiException se la capienza è minore o uguale a zero
      */
-    public void aggiornaDati(String codice, String nome, String edificio, int piano, int capienza)
+    public final void aggiornaDati(String codice, String nome, String edificio, int piano, int capienza)
             throws DatiNonValidiException {
         if (capienza <= 0) {
             throw new DatiNonValidiException("La capienza deve essere un numero maggiore di zero.");
@@ -138,10 +138,14 @@ public class Aula {
         return codice.equalsIgnoreCase(a.codice);
     }
     
+    /**
+    * @brief Restituisce un codice hash coerente con equals.
+    * @return l'hash del codice in minuscolo
+    */
     @Override
     public int hashCode(){
     
-        return this.codice.hashCode();
+        return this.codice.toLowerCase().hashCode();
     
     
     }
