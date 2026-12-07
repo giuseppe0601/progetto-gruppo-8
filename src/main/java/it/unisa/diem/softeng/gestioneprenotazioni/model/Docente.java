@@ -144,6 +144,6 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public int hashCode() {
-        return this.email.hashCode();
+        return this.email.toLowerCase().hashCode();
     } 
 }
