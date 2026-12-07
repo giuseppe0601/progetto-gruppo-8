@@ -138,10 +138,14 @@ public class Aula {
         return codice.equalsIgnoreCase(a.codice);
     }
     
+    /**
+    * @brief Restituisce un codice hash coerente con equals.
+    * @return l'hash del codice in minuscolo
+    */
     @Override
     public int hashCode(){
     
-        return this.codice.hashCode();
+        return this.codice.toLowerCase().hashCode();
     
     
     }
