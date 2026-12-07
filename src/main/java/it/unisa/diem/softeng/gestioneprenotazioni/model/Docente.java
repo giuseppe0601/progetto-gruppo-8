@@ -27,9 +27,12 @@ import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiExcepti
  * @invariant cognome != null && !cognome.trim().isEmpty()
  */
 public class Docente implements Comparable<Docente>{
-    private String nome;    ///< Nome del docente.
-    private String cognome; ///< Cognome del docente.
-    private String email;   ///< E-mail istituzionale univoca del docente (formato inizialeNome.cognome@unisa.it).
+    /** Nome del docente. */
+    private String nome;
+    /** Cognome del docente. */
+    private String cognome;
+    /** Email istituzionale univoca del docente. */
+    private String email;
     
     
     /**
