@@ -148,4 +148,44 @@ public class Docente implements Comparable<Docente>{
         }
         return this.nome.compareTo(d.nome);
     }
+    
+    
+    /**
+     * @brief Verifica l'uguaglianza tra questo docente e un altro oggetto.
+     *
+     * Due istanze di Docente sono considerate uguali se appartengono alla
+     * stessa classe e possiedono lo stesso indirizzo e-mail istituzionale,
+     * ignorando la distinzione tra maiuscole e minuscole.
+     *
+     * @param o L'oggetto da confrontare con l'istanza corrente.
+     * @return true se l'oggetto passato è un Docente con la stessa e-mail
+     *         istituzionale; false altrimenti.
+     * @see hashCode()
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Docente d= (Docente) o;
+        return this.email.equalsIgnoreCase(d.email);
+    }
+    
+    
+    /**
+     * @brief Calcola il codice hash del docente.
+     *
+     * Restituisce il codice hash calcolato sull'indirizzo e-mail istituzionale
+     * normalizzato in minuscolo, garantendo la coerenza con il metodo equals().
+     *
+     * @return Il valore intero di hash associato al docente.
+     * @see equals(Object)
+     */
+    @Override
+    public int hashCode() {
+        return this.email.hashCode();
+    } 
 }
