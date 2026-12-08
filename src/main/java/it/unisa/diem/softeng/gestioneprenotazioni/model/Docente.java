@@ -1,6 +1,7 @@
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
+import java.io.Serializable;
 
 /**
  * @brief Rappresenta un docente del dipartimento universitario.
@@ -12,7 +13,7 @@ import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiExcepti
  *
  * @author Lorenzo Cerciello
  */
-public class Docente implements Comparable<Docente>{
+public class Docente implements Comparable<Docente>, Serializable {
     /** Nome del docente. */
     private String nome;
     /** Cognome del docente. */
@@ -101,20 +102,26 @@ public class Docente implements Comparable<Docente>{
     /**
      * @brief Confronta due docenti per ordinamento alfabetico.
      *
-     * L'ordinamento avviene prima per cognome (senza distinguere tra maiuscole
-     * e minuscole) e, a parità di cognome, per nome.
+     * L'ordinamento avviene prima per cognome, poi per nome e infine per
+     * e-mail istituzionale in caso di omonimia, ignorando in tutti i casi
+     * la distinzione tra maiuscole e minuscole.
      *
      * @param d il docente da confrontare
      * @return un valore negativo, zero o positivo se questo docente precede,
      *         è uguale o segue d nell'ordine alfabetico
      */
     @Override
-    public int compareTo(Docente d){
-        if(!this.cognome.equals(d.cognome)){
-            return this.cognome.compareToIgnoreCase(d.cognome);
+    public int compareTo(Docente d) {
+        int comparazione = this.cognome.compareToIgnoreCase(d.cognome);
+        if (comparazione != 0) {
+            return comparazione;
         }
-        return this.nome.compareTo(d.nome);
-    }
+        comparazione = this.nome.compareToIgnoreCase(d.nome);
+        if (comparazione != 0) {
+            return comparazione;
+        }
+        return this.email.compareToIgnoreCase(d.email);
+    }   
     
     
     /**
