@@ -27,9 +27,10 @@ public class GestoreAule {
         ArrayList result= new ArrayList();
         Iterator <Aula> i = this.archivio.getAule().iterator(); 
         
+        
         while(i.hasNext()){
             Aula a = i.next();
-            if (a.getNome().matches(nome) || a.getCodice().matches(codice))
+            if (a.getNome().toLowerCase().matches(nome.toLowerCase()) || a.getCodice().toLowerCase().matches(codice.toLowerCase()))
                 result.add(a);
         }
         return result;
@@ -47,12 +48,13 @@ public class GestoreAule {
         return result;
     }
     
-    public void aggiungi(Aula nuova){
+    public void aggiungi(Aula nuova) {   
+        controllaCodiceUnico(nuova.getCodice());
         this.archivio.getAule().add(nuova);
     }
     
     public void modifica(Aula aula, String codice, String nome, String edificio, int piano, int capienza) throws DatiNonValidiException{
-        Iterator <Aula> i = this.archivio.getAule().iterator(); //potrei farla boolean per comunicare se ha trovato l'aula
+        Iterator <Aula> i = this.archivio.getAule().iterator(); 
         
         while(i.hasNext()){
             Aula a = i.next();
@@ -61,10 +63,14 @@ public class GestoreAule {
                 break;
             }
         }
+        System.out.println("Aula non trovata");  //serve un exception?
     }
         
-    public int elimina(Aula aula){
-         return 1;     //complicatissimo, lo faccio dopo
+    public void elimina(Aula aula){
+        int cont =this.gestorePrenotazioni.eliminaFuture(aula);
+        if (cont>0)
+            System.out.println("Eliminate "+cont+" prenotazioni");
+        this.archivio.getAule().remove(aula) ;
     }
          
     public int contaPrenotazioniFuture(Aula aula){
@@ -80,8 +86,15 @@ public class GestoreAule {
             return cont;
     }
          
-    private void controllaCodiceUnico(String codice, Aula esclusa) throws ElementoDuplicatoException{
-             //cosa fa
+    private void controllaCodiceUnico(String codice) throws ElementoDuplicatoException{
+        Iterator <Aula> i = this.archivio.getAule().iterator();
+             
+        while(i.hasNext()){
+            Aula a = i.next();
+            if (a.getCodice().matches(codice))
+                throw ElementoDuplicatoException;
+        }
+        
     }
 }
 
