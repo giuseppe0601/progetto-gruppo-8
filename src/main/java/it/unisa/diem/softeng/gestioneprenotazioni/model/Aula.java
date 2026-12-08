@@ -125,13 +125,11 @@ public class Aula {
     @Override
     public boolean equals(Object obj) {
         
-        if (this == obj) {
-            return true;
-        }
+        if (this == obj) return true;
         
-        if (!(obj instanceof Aula)) {
-        return false;
-        }
+        if (obj == null) return false;
+        
+        if (!(obj instanceof Aula)) return false;
         
         Aula a = (Aula) obj;
         
