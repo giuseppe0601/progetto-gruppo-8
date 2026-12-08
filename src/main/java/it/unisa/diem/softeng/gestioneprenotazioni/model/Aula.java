@@ -125,15 +125,13 @@ public class Aula {
     @Override
     public boolean equals(Object obj) {
         
-        if (this == obj) return true;
-        
-        if (obj == null) return false;
-        
-        if (!(obj instanceof Aula)) return false;
-        
-        Aula a = (Aula) obj;
-        
-        return codice.equalsIgnoreCase(a.codice);
+       if (this == obj) return true;
+
+       if (obj == null || getClass() != obj.getClass()) return false;
+    
+       Aula a = (Aula) obj;
+       
+       return codice.equalsIgnoreCase(a.codice);
     }
     
     /**
