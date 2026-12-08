@@ -1,30 +1,20 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
+ * @brief Lanciata quando il file dell'archivio non si può leggere o scrivere.
  *
- * @author LC
+ * ArchivioCSV la usa per avvolgere la IOException.
+ *
+ * @author giuseppeguerriero
  */
-public class PersistenzaException extends GestioneException{
+public class PersistenzaException extends GestioneException {
 
     /**
-     * Creates a new instance of <code>PersistenzaException</code> without
-     * detail message.
+     * @brief Crea l'eccezione con un messaggio per l'utente.
+     * @param messaggio descrizione dell'errore
      */
-    public PersistenzaException() {
+    public PersistenzaException(String messaggio) {
+        super(messaggio);
     }
 
-    /**
-     * Constructs an instance of <code>PersistenzaException</code> with the
-     * specified detail message.
-     *
-     * @param msg the detail message.
-     */
-    public PersistenzaException(String msg) {
-        super(msg);
-    }
 }

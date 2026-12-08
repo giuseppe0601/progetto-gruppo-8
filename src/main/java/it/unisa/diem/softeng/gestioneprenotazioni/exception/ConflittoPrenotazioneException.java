@@ -1,30 +1,20 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
+ * @brief Lanciata quando una nuova prenotazione è in conflitto con una esistente.
  *
- * @author LC
+ * C'è conflitto quando l'aula è già occupata oppure il docente è già
+ * impegnato in un orario che si sovrappone.
+ *
+ * @author giuseppeguerriero
  */
-public class ConflittoPrenotazioneException extends GestioneException{
+public class ConflittoPrenotazioneException extends GestioneException {
 
     /**
-     * Creates a new instance of <code>ConflittoPrenotazioneException</code>
-     * without detail message.
+     * @brief Crea l'eccezione con un messaggio per l'utente.
+     * @param messaggio descrizione del conflitto
      */
-    public ConflittoPrenotazioneException() {
-    }
-
-    /**
-     * Constructs an instance of <code>ConflittoPrenotazioneException</code>
-     * with the specified detail message.
-     *
-     * @param msg the detail message.
-     */
-    public ConflittoPrenotazioneException(String msg) {
-        super(msg);
+    public ConflittoPrenotazioneException(String messaggio) {
+        super(messaggio);
     }
 }

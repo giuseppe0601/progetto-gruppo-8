@@ -1,30 +1,20 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
+ * @brief Lanciata quando un dato inserito ha un valore non valido.
+ *
+ * Per esempio un'e-mail scritta male, una capienza non positiva oppure
+ * un'ora di fine che non viene dopo l'ora di inizio.
  *
  * @author giuseppeguerriero
  */
-public class DatiNonValidiException extends GestioneException{
+public class DatiNonValidiException extends GestioneException {
 
     /**
-     * Creates a new instance of <code>DatiNonValidiException</code> without
-     * detail message.
+     * @brief Crea l'eccezione con un messaggio per l'utente.
+     * @param messaggio descrizione dell'errore
      */
-    public DatiNonValidiException() {
-    }
-
-    /**
-     * Constructs an instance of <code>DatiNonValidiException</code> with the
-     * specified detail message.
-     *
-     * @param msg the detail message.
-     */
-    public DatiNonValidiException(String msg) {
-        super(msg);
+    public DatiNonValidiException(String messaggio) {
+        super(messaggio);
     }
 }

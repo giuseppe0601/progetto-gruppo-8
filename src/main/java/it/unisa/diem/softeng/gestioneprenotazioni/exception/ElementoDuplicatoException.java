@@ -1,30 +1,20 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
+ * @brief Lanciata quando si inserisce un elemento già presente nell'archivio.
+ *
+ * Succede con un docente che ha un'e-mail già usata oppure con un'aula
+ * che ha un codice già usato.
  *
  * @author giuseppeguerriero
  */
 public class ElementoDuplicatoException extends GestioneException {
 
     /**
-     * Creates a new instance of <code>ElementoDuplicatoException</code> without
-     * detail message.
+     * @brief Crea l'eccezione con un messaggio per l'utente.
+     * @param messaggio descrizione dell'errore
      */
-    public ElementoDuplicatoException() {
-    }
-
-    /**
-     * Constructs an instance of <code>ElementoDuplicatoException</code> with
-     * the specified detail message.
-     *
-     * @param msg the detail message.
-     */
-    public ElementoDuplicatoException(String msg) {
-        super(msg);
+    public ElementoDuplicatoException(String messaggio) {
+        super(messaggio);
     }
 }
