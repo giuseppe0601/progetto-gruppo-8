@@ -1,30 +1,21 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
+ * @brief Eccezione base per tutti gli errori previsti dell'applicazione.
+ *
+ * Le altre eccezioni del progetto la estendono, così i controller possono
+ * catturare solo questa e mostrare il messaggio all'utente.
  *
  * @author giuseppeguerriero
  */
 public class GestioneException extends Exception {
 
     /**
-     * Creates a new instance of <code>GestioneException</code> without detail
-     * message.
+     * @brief Crea l'eccezione con un messaggio per l'utente.
+     * @param messaggio descrizione dell'errore
      */
-    public GestioneException() {
+    public GestioneException(String messaggio) {
+        super(messaggio);
     }
-
-    /**
-     * Constructs an instance of <code>GestioneException</code> with the
-     * specified detail message.
-     *
-     * @param msg the detail message.
-     */
-    public GestioneException(String msg) {
-        super(msg);
-    }
+    
 }
