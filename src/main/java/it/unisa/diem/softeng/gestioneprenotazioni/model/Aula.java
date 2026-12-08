@@ -1,6 +1,7 @@
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
+import java.io.Serializable;
 
 /**
  * @brief Rappresenta un'aula dell'università che può essere prenotata.
@@ -12,7 +13,7 @@ import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiExcepti
  *
  * @author giuseppeguerriero
  */
-public class Aula {
+public class Aula implements Serializable{
 
     /** Codice univoco dell'aula (per esempio "P1"). */
     private String codice;

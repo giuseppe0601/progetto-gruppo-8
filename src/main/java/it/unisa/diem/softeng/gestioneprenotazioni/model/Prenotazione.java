@@ -1,6 +1,7 @@
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,7 +16,7 @@ import java.time.LocalTime;
  *
  * @author giuseppeguerriero
  */
-public class Prenotazione implements Comparable<Prenotazione> {
+public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
     /** Se una prenotazione non è ricorrente, uso NESSUNA_SERIE per rendere chiara l'assenza di ricorrenza. */
     public static final int NESSUNA_SERIE = 0;
@@ -177,8 +178,7 @@ public class Prenotazione implements Comparable<Prenotazione> {
      * @brief Controlla se la prenotazione occupa una certa fascia oraria.
      *
      * Due fasce si sovrappongono quando sono nello stesso giorno e ciascuna
-     * inizia prima che l'altra finisca. Due fasce consecutive, per esempio
-     * 9-11 e 11-13, non si sovrappongono. Si usa anche nella ricerca delle
+     * inizia prima che l'altra finisca. Si usa anche nella ricerca delle
      * aule libere.
      *
      * @param altraData giorno da controllare
