@@ -45,27 +45,27 @@ public class Archivio  implements Serializable{
     }
     
     /**
-     * @brief Restituisce la lista non modificabile dei docenti.
-     * @return vista non modificabile dei docenti in archivio
+     * @brief Restituisce la lista dei docenti presente in archivio.
+     * @return lista dei docenti in archivio
      */  
     public List<Docente> getDocenti() {
-        return Collections.unmodifiableList(docenti);
+        return this.docenti;
     }
     
     /**
-     * @brief Restituisce la lista non modificabile delle aule.
-     * @return vista non modificabile delle aule in archivio
+     * @brief Restituisce la lista delle aule presente in archivio.
+     * @return lista delle aule in archivio
      */
     public List<Aula> getAule() {
-        return Collections.unmodifiableList(aule);
+        return this.aule;
     }
     
     /**
-     * @brief Restituisce la lista non modificabile delle prenotazioni.
-     * @return vista non modificabile delle prenotazioni in archivio
+     * @brief Restituisce la lista delle prenotazioni presente in archivio.
+     * @return lista delle prenotazioni in archivio
      */
     public List<Prenotazione> getPrenotazioni() {
-        return Collections.unmodifiableList(prenotazioni);
+        return this.prenotazioni;
     }
     
     /**
