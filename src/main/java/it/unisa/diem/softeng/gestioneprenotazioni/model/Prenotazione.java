@@ -216,8 +216,10 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      */
     @Override
     public int compareTo(Prenotazione p) {
-        if (!this.data.equals(p.data)) {
-            return this.data.compareTo(p.data);
+        
+        int cmpData = this.data.compareTo(p.data);
+        if (cmpData != 0) {
+            return cmpData;
         }
         return this.oraInizio.compareTo(p.oraInizio);
     }
