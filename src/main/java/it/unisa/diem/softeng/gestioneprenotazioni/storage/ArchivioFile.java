@@ -11,7 +11,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.util.ArrayList;
 
 /**
  * @brief Salva e carica l'intero archivio in un unico file, con la serializzazione Java.
@@ -28,7 +27,7 @@ public class ArchivioFile implements PersistenzaArchivio {
 
     /**
      * @brief Crea l'oggetto che lavora sul file indicato.
-     * @param nomefile nome del file dell'archivio (per esempio "archivio.ser")
+     * @param nomefile nome del file dell'archivio
      */
     public ArchivioFile(String nomefile) {
         this.nomefile = nomefile;
@@ -63,7 +62,7 @@ public class ArchivioFile implements PersistenzaArchivio {
     public Archivio carica() throws PersistenzaException {
 
         if (!new File(nomefile).exists()) {
-            return new Archivio(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            return new Archivio();
         }
 
         Archivio a = null;
