@@ -29,19 +29,14 @@ public class Archivio  implements Serializable{
     private final List<Prenotazione> prenotazioni;
     
     /**
-     * @brief Crea un nuovo archivio inizializzato con le liste indicate.
+     * @brief Crea un nuovo archivio vuoto.
      *
-     * Esegue una copia difensiva delle collezioni passate come parametri
-     * per evitare modifiche esterne dirette allo stato dell'archivio.
-     *
-     * @param docenti      lista iniziale dei docenti
-     * @param aule         lista iniziale delle aule
-     * @param prenotazioni lista iniziale delle prenotazioni
+     * Inizializza le collezioni di docenti, aule e prenotazioni come liste vuote.
      */
-    public Archivio(List<Docente> docenti, List<Aula> aule, List<Prenotazione> prenotazioni){
-        this.docenti = new ArrayList<>(docenti);
-        this.aule = new ArrayList<>(aule);
-        this.prenotazioni = new ArrayList<>(prenotazioni);
+    public Archivio(){
+        this.docenti = new ArrayList<>();
+        this.aule = new ArrayList<>();
+        this.prenotazioni = new ArrayList<>();
     }
     
     /**
