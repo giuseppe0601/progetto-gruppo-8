@@ -99,7 +99,7 @@ public class DocentiViewController implements Initializable {
         docentiTable.setItems(docentiList);
         
         // ****PROVA****
-        archivio = new Archivio(new ArrayList(), new ArrayList(), new ArrayList());
+        archivio = new Archivio();
         gestoreDocenti = new GestoreDocenti(archivio, null);
         //***************
         
