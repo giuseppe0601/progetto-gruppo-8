@@ -120,9 +120,6 @@ public class GestorePrenotazioni {
      * @throws GestioneException se un'occorrenza non è valida o è in conflitto
      */
     public List<Prenotazione> inserisciRicorrente(Prenotazione prima, LocalDate dataTermine) throws GestioneException ,DatiNonValidiException{
-        if (dataTermine.isBefore(prima.getData())) {
-            throw new DatiNonValidiException("La data di termine deve essere uguale o successiva alla data iniziale.");
-        }
         
         List<Prenotazione> prenotazioniRicorrenti = new ArrayList<>();
         int idSerie = nuovoIdSerie();
@@ -159,7 +156,7 @@ public class GestorePrenotazioni {
      * @throws IllegalArgumentException se p non fa parte di una serie
      */
     public int eliminaSerieDa(Prenotazione p) {
-        if (p.isRicorrente()) {
+        if (!p.isRicorrente()) {
             throw new IllegalArgumentException("La prenotazione non fa parte di una serie.");
         }
 
