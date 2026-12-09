@@ -119,7 +119,11 @@ public class GestorePrenotazioni {
      * @return le occorrenze create
      * @throws GestioneException se un'occorrenza non è valida o è in conflitto
      */
-    public List<Prenotazione> inserisciRicorrente(Prenotazione prima, LocalDate dataTermine) throws GestioneException {
+    public List<Prenotazione> inserisciRicorrente(Prenotazione prima, LocalDate dataTermine) throws GestioneException ,DatiNonValidiException{
+        if (dataTermine.isBefore(prima.getData())) {
+            throw new DatiNonValidiException("La data di termine deve essere uguale o successiva alla data iniziale.");
+        }
+        
         List<Prenotazione> prenotazioniRicorrenti = new ArrayList<>();
         int idSerie = nuovoIdSerie();
         LocalDate data = prima.getData();
@@ -155,7 +159,7 @@ public class GestorePrenotazioni {
      * @throws IllegalArgumentException se p non fa parte di una serie
      */
     public int eliminaSerieDa(Prenotazione p) {
-        if (p.getIdSerie() == 0) {
+        if (p.isRicorrente()) {
             throw new IllegalArgumentException("La prenotazione non fa parte di una serie.");
         }
 
@@ -276,15 +280,13 @@ public class GestorePrenotazioni {
 
         while (i.hasNext()) {
             Prenotazione p = i.next();
-            if (p.getAula().equals(aula) && p.getData().equals(data)) {
-                if (inizio.isBefore(p.getOraFine()) && fine.isAfter(p.getOraInizio())) {
+            if (p.getAula().equals(aula))
+                if (p.orarioSiSovrappone(data,inizio,fine)) 
                     return false;
-                }
-            }
         }
         return true;
     }
-
+    
     /**
      * Dice se il docente non ha prenotazioni sovrapposte nella data e
      * nell'orario indicati.
@@ -294,11 +296,9 @@ public class GestorePrenotazioni {
 
         while (i.hasNext()) {
             Prenotazione p = i.next();
-            if (p.getDocente().equals(docente) && p.getData().equals(data)) {
-                if (inizio.isBefore(p.getOraFine()) && fine.isAfter(p.getOraInizio())) {
+            if (p.getDocente().equals(docente))
+                if (p.orarioSiSovrappone(data,inizio,fine)) 
                     return false;
-                }
-            }
         }
         return true;
     }
