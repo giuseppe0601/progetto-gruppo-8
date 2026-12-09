@@ -60,10 +60,14 @@ public class GestoreDocenti {
         return trovati;
     }
 
-    /**
+        /**
      * @brief Aggiunge un nuovo docente.
+     *
+     * Il docente è un duplicato se nell'archivio ce n'è già uno uguale
+     * secondo equals, cioè con la stessa e-mail.
+     *
      * @param nuovo il docente da aggiungere
-     * @post il docente è presente nell'archivio
+     * @post il docente è presente nell'archivio e la lista dei docenti resta ordinata
      * @throws ElementoDuplicatoException se l'e-mail è già assegnata a un altro
      * docente
      */
@@ -75,9 +79,13 @@ public class GestoreDocenti {
         archivio.aggiungiDocente(nuovo);
     }
 
-    /**
-     * @brief Modifica i dati di un docente esistente.
+        /**
+     * @brief Modifica i dati di un docente esistente e riordina la lista dei docenti.
+     *
+     * Il controllo sull'e-mail duplicata si fa solo se l'e-mail viene modificata
+     *
      * @pre docente è presente nell'archivio
+     * @post il docente ha i nuovi dati e la lista dei docenti resta ordinata
      * @param docente il docente da modificare
      * @param email la nuova e-mail
      * @param nome il nuovo nome
@@ -93,6 +101,7 @@ public class GestoreDocenti {
                     + " perché l'email " + email + " è già assegnata a un altro docente.");
         }
         docente.aggiornaDati(email, cognome, nome);
+        archivio.riordinaDocenti();
     }
 
     /**
