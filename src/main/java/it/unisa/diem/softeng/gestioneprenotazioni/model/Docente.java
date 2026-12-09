@@ -91,7 +91,7 @@ public class Docente implements Comparable<Docente>, Serializable {
      * @param nome    nuovo nome del docente
      * @throws DatiNonValidiException se il formato dell'e-mail non è valido
      */
-    public void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
+    void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
         controllaEmail(email);
         this.email = email;
         this.nome = nome;
