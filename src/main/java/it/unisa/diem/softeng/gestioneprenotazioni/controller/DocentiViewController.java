@@ -5,14 +5,27 @@
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
+import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
+import it.unisa.diem.softeng.gestioneprenotazioni.exception.ElementoDuplicatoException;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.Aula;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Docente;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreAule;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreDocenti;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.GestorePrenotazioni;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.PersistenzaArchivio;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.Prenotazione;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -21,6 +34,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.VBox;
 
 /**
@@ -67,6 +82,12 @@ public class DocentiViewController implements Initializable {
     private Button salvaButton;
     @FXML
     private Button annullaButton;
+    
+    private ObservableList <Docente> docentiList;
+    
+    BooleanProperty staInserendoProperty;
+    
+    BooleanProperty staModificandoProperty;
 
 
     /**
@@ -74,19 +95,72 @@ public class DocentiViewController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
+        docentiList = FXCollections.observableArrayList();
+        docentiTable.setItems(docentiList);
+        
+        // ****PROVA****
+        archivio = new Archivio();
+        gestoreDocenti = new GestoreDocenti(archivio, null);
+        //***************
+        
+        
+        // imposta la proprietà da mostrare nelle colonne
+        cognomeClm.setCellValueFactory(new PropertyValueFactory("cognome"));
+        
+        nomeClm.setCellValueFactory(new PropertyValueFactory("nome"));
+        
+        emailClm.setCellValueFactory(new PropertyValueFactory("email"));
+        
+        
+        // rende le colonne editabili (insieme a tableView.setEditable(true) e a setOnEditCommit della colonna
+        cognomeClm.setCellFactory (TextFieldTableCell.forTableColumn());
+        
+        nomeClm.setCellFactory (TextFieldTableCell.forTableColumn());
+        
+        emailClm.setCellFactory (TextFieldTableCell.forTableColumn());
+        
+        // property che tiene conto se si è nella fase di inserimento di un nuovo docente
+        // (generalmente va a true se si preme "Nuovo docente" e a false quando si esce dalla fase di inserimento
+        staInserendoProperty = new SimpleBooleanProperty(false);
+        
+        // property che tiene conto se si è nella fase di modifica di un docente esistente
+        // (generalmente va a true se si preme "Modifica" e a false quando si esce dalla fase di modifica
+        staModificandoProperty = new SimpleBooleanProperty(false);
+        
+        // disabilita il pulsante annulla se non ci si trova in fase di compilazione del form
+        annullaButton.disableProperty().bind((staInserendoProperty.or(staModificandoProperty)).not());
+        
+        // disabilita il pulsante modifica se ci si trova già in fase di compilazione del form
+        modificaButton.disableProperty().bind((staModificandoProperty.or(staInserendoProperty)).not());
+        
+        
     }    
 
-    @FXML
-    private void cercaDocenti(ActionEvent event) {
-    }
 
     @FXML
     private void nuovoDocente(ActionEvent event) {
+        
+        testoLateraleLbl.textProperty().setValue("Nuovo docente");
+        
+        staInserendoProperty.set(true);
+        
+        staModificandoProperty.set(false);
+        
+        
+        
+        
+        
     }
 
     @FXML
     private void modificaDocente(ActionEvent event) {
+        
+        testoLateraleLbl.textProperty().setValue("Modifica docente");
+        
+        staInserendoProperty.set(false);
+        
+        staModificandoProperty.set(true);
+        
     }
 
     @FXML
@@ -95,11 +169,52 @@ public class DocentiViewController implements Initializable {
 
     @FXML
     private void salvaDocente(ActionEvent event) {
+        
+        if(staInserendoProperty.get() == true){
+            
+            try {
+            Docente d = new Docente(
+                emailField.getText().trim(), 
+                cognomeField.getText().trim(), 
+                nomeField.getText().trim()
+            );
+            
+            gestoreDocenti.aggiungi(d); // essendo in un blocco try-catch se lancia un eccezione automaticamente salta l'add alla lista osservabile non aggiornandola
+            docentiList.add(d);
+            
+            } catch (DatiNonValidiException ex) {
+                System.out.println("DatiNonValidiException"); //ancora da implementare
+            } catch (ElementoDuplicatoException ex) {
+                System.out.println("ElementoDuplicatoException"); //ancora da implementare
+            }
+            
+            
+        } else{ //da implementare
+            
+            
+            
+        }
+        
+        
+        
+        staInserendoProperty.set(false);
+        
+        staModificandoProperty.set(false);
+        
+        testoLateraleLbl.textProperty().setValue("Inserisci o Modifica docenti");
     }
 
     @FXML
     private void annullaDocente(ActionEvent event) {
+        
+        
+        staInserendoProperty.set(false);
+        
+        staModificandoProperty.set(false);
+        
+        testoLateraleLbl.textProperty().setValue("Inserisci o Modifica docenti");
     }
-
+    
+    
     
 }
