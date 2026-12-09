@@ -156,7 +156,7 @@ public class GestorePrenotazioni {
      * @throws IllegalArgumentException se p non fa parte di una serie
      */
     public int eliminaSerieDa(Prenotazione p) {
-        if (p.isRicorrente()) {
+        if (!p.isRicorrente()) {
             throw new IllegalArgumentException("La prenotazione non fa parte di una serie.");
         }
 
