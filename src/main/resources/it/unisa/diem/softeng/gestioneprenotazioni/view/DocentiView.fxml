@@ -31,7 +31,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
                         <Label text="Cerca per cognome o e-mail:" />
-                        <TextField fx:id="cercaField" onAction="#cercaDocenti" promptText="Inserisci cognome o e-mail..." HBox.hgrow="ALWAYS" />
+                        <TextField fx:id="cercaField" promptText="Inserisci cognome o e-mail..." HBox.hgrow="ALWAYS" />
                     </children>
                 </HBox>
 
