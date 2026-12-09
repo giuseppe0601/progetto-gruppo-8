@@ -29,19 +29,14 @@ public class Archivio  implements Serializable{
     private final List<Prenotazione> prenotazioni;
     
     /**
-     * @brief Crea un nuovo archivio inizializzato con le liste indicate.
+     * @brief Crea un nuovo archivio vuoto.
      *
-     * Esegue una copia difensiva delle collezioni passate come parametri
-     * per evitare modifiche esterne dirette allo stato dell'archivio.
-     *
-     * @param docenti      lista iniziale dei docenti
-     * @param aule         lista iniziale delle aule
-     * @param prenotazioni lista iniziale delle prenotazioni
+     * Inizializza le collezioni di docenti, aule e prenotazioni come liste vuote.
      */
-    public Archivio(List<Docente> docenti, List<Aula> aule, List<Prenotazione> prenotazioni){
-        this.docenti = new ArrayList<>(docenti);
-        this.aule = new ArrayList<>(aule);
-        this.prenotazioni = new ArrayList<>(prenotazioni);
+    public Archivio(){
+        this.docenti = new ArrayList<>();
+        this.aule = new ArrayList<>();
+        this.prenotazioni = new ArrayList<>();
     }
     
     /**
@@ -69,12 +64,24 @@ public class Archivio  implements Serializable{
     }
     
     /**
-     * @brief Aggiunge un docente all'archivio.
-     *
-     * @param d il docente da inserire
-     */
-    void aggiungiDocente(Docente d){
+     * @brief Aggiunge un docente e mantiene la lista ordinata.
+     * @param d il docente da aggiungere
+     * @post d è presente nella lista dei docenti, che resta ordinata
+    */
+    void aggiungiDocente(Docente d) {
         this.docenti.add(d);
+        riordinaDocenti();
+    }
+    
+    
+    /**
+     * @brief Riordina la lista dei docenti per cognome, nome ed e-mail.
+     *
+     * Va chiamato anche dopo la modifica di un docente, perché cambiando
+     * cognome o nome l'ordine può non essere più valido.
+    */
+    void riordinaDocenti() {
+        Collections.sort(this.docenti);
     }
     
     /**
@@ -87,12 +94,13 @@ public class Archivio  implements Serializable{
     }
     
     /**
-     * @brief Aggiunge una prenotazione all'archivio.
-     *
-     * @param p la prenotazione da inserire
-     */
-    void aggiungiPrenotazione(Prenotazione p){
+     * @brief Aggiunge una prenotazione e mantiene la lista ordinata.
+     * @param p la prenotazione da aggiungere
+     * @post p è presente nella lista delle prenotazioni, che resta ordinata
+    */
+    void aggiungiPrenotazione(Prenotazione p) {
         this.prenotazioni.add(p);
+        Collections.sort(this.prenotazioni);
     }
     
     /**
