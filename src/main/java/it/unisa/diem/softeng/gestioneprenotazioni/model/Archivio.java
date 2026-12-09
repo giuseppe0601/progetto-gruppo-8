@@ -112,4 +112,13 @@ public class Archivio  implements Serializable{
     void rimuoviAula(Aula a){
         this.aule.remove(a);
     }
+    
+    /**
+     * @brief Rimuove una prenotazione dall'archivio.
+     * 
+     * @param p la prenotazione da rimuovere
+     */
+    void rimuoviPrenotazione(Prenotazione p){
+        prenotazioni.remove(p);
+    }
 }

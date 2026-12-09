@@ -20,7 +20,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<SplitPane dividerPositions="0.65" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+<SplitPane dividerPositions="0.65" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gestioneprenotazioni.controller.PrenotazioniViewController">
 
     <items>
         <VBox minWidth="460.0" spacing="10.0">
@@ -31,11 +31,11 @@
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                     <children>
                         <Label minWidth="-Infinity" text="Aula:" />
-                  <ComboBox prefWidth="150.0" />
+                  <ComboBox fx:id="cercaAulaCBox" prefWidth="150.0" />
 
                         <Label minWidth="-Infinity" text="Docenti:" />
-                  <ComboBox prefWidth="150.0" />
-                  <Button mnemonicParsing="false" prefWidth="100.0" text="Mostra tutte">
+                  <ComboBox fx:id="cercaDocenteCBox" prefWidth="150.0" />
+                  <Button fx:id="mostraTutteButton" minWidth="100.0" mnemonicParsing="false" onAction="#resetFiltri" prefWidth="100.0" text="Rimuovi filtri">
                      <HBox.margin>
                         <Insets left="50.0" />
                      </HBox.margin>
@@ -43,20 +43,20 @@
                     </children>
                 </HBox>
 
-                <TableView VBox.vgrow="ALWAYS">
+                <TableView fx:id="prenotazioniTable" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn prefWidth="80.0" text="Data" />
-                        <TableColumn prefWidth="160.0" text="Orario" />
-                        <TableColumn prefWidth="120.0" text="Aula" />
-                        <TableColumn prefWidth="60.0" text="Docente" />
-                        <TableColumn prefWidth="80.0" text="Attività" />
-                  <TableColumn prefWidth="80.0" text="Ricorrenza" />
+                        <TableColumn fx:id="dataClm" prefWidth="80.0" text="Data" />
+                        <TableColumn fx:id="orarioClm" prefWidth="160.0" text="Orario" />
+                        <TableColumn fx:id="aulaClm" prefWidth="120.0" text="Aula" />
+                        <TableColumn fx:id="docenteClm" prefWidth="60.0" text="Docente" />
+                        <TableColumn fx:id="attivitaClm" prefWidth="80.0" text="Attività" />
+                  <TableColumn fx:id="ricorrenzaClm" prefWidth="80.0" text="Ricorrenza" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                     </columnResizePolicy>
                 </TableView>
-            <Button mnemonicParsing="false" prefWidth="160.0" text="Elimina prenotazione" />
+            <Button fx:id="eliminaButton" mnemonicParsing="false" onAction="#eliminaPrenotazione" prefWidth="160.0" text="Elimina prenotazione" />
             </children>
         </VBox>
 
@@ -79,14 +79,14 @@
             </Label>
             <HBox>
                <children>
-                  <TextField promptText="gg/mm/aaaa" />
-                  <TextField promptText="inizio" />
-                  <TextField promptText="fine" />
-                  <Button minWidth="60.0" mnemonicParsing="false" text="Cerca" />
+                  <TextField fx:id="cercaDataField" promptText="gg/mm/aaaa" />
+                  <TextField fx:id="cercaOraInizioField" promptText="inizio" />
+                  <TextField fx:id="cercaOraFineField" promptText="fine" />
+                  <Button fx:id="cercaButton" minWidth="60.0" mnemonicParsing="false" onAction="#cercaAuleLibere" text="Cerca" />
                </children>
             </HBox>
-            <Label />
-            <VBox />
+            <Label fx:id="testoAuleLibereLbl" />
+            <VBox fx:id="AuleLibereVbox" />
             <Separator prefWidth="200.0" />
             <GridPane>
               <columnConstraints>
@@ -110,25 +110,25 @@
                   <Label text="Docente:" GridPane.rowIndex="4" />
                   <Label text="Tipo:" GridPane.rowIndex="5" />
                   <Label text="Attività:" GridPane.rowIndex="6" />
-                  <TextField GridPane.columnIndex="1" />
-                  <TextField GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                  <TextField GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                  <TextField GridPane.columnIndex="1" GridPane.rowIndex="6" />
-                  <ComboBox prefWidth="200.0" promptText="Scegli l'aula" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                  <ComboBox prefWidth="200.0" promptText="Scegli il docente" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                  <ComboBox prefWidth="200.0" promptText="Lezione" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                  <TextField fx:id="dataField" GridPane.columnIndex="1" />
+                  <TextField fx:id="OraInizioField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <TextField fx:id="OraFineField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <TextField fx:id="AttivitaCBox" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                  <ComboBox fx:id="AulaCBox" prefWidth="200.0" promptText="Scegli l'aula" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <ComboBox fx:id="DocenteCBox" prefWidth="200.0" promptText="Scegli il docente" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <ComboBox fx:id="LezioneCBox" prefWidth="200.0" promptText="Lezione" GridPane.columnIndex="1" GridPane.rowIndex="5" />
                </children>
             </GridPane>
             <HBox>
                <children>
-                  <CheckBox minWidth="145.0" mnemonicParsing="false" text="Ogni settimana fino al" />
-                  <TextField promptText="gg/mm/aaaa" />
+                  <CheckBox fx:id="checkBox" minWidth="145.0" mnemonicParsing="false" text="Ogni settimana fino al" />
+                  <TextField fx:id="ricorrenzaField" promptText="gg/mm/aaaa" />
                </children>
             </HBox>
             <HBox spacing="10.0">
                <children>
-                  <Button minWidth="90.0" mnemonicParsing="false" text="Conferma" />
-                  <Button minWidth="80.0" mnemonicParsing="false" text="Annulla" />
+                  <Button fx:id="salvaButton" minWidth="90.0" mnemonicParsing="false" onAction="#salvaPrenotazione" text="Salva" />
+                  <Button fx:id="annullaButton" minWidth="80.0" mnemonicParsing="false" onAction="#AnnullaPrenotazione" text="Annulla" />
                </children>
             </HBox>
             </children>

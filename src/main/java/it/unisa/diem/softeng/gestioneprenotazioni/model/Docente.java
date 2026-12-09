@@ -152,5 +152,18 @@ public class Docente implements Comparable<Docente>, Serializable {
     @Override
     public int hashCode() {
         return this.email.toLowerCase().hashCode();
-    } 
+    }
+    
+    
+    /**
+     * @brief Restituisce la rappresentazione testuale del docente.
+     *
+     * Formatta nome e cognome del docente in una stringa leggibile,
+     *
+     * @return una stringa contenente il nome e il cognome del docente
+     */
+    @Override
+    public String toString(){
+        return "Nome: " + this.nome + "Cognome: " + this.cognome;
+    }
 }

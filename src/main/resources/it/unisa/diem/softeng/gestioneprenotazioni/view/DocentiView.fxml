@@ -23,7 +23,6 @@
 <SplitPane dividerPositions="0.65" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gestioneprenotazioni.controller.DocentiViewController">
 
     <items>
-        <!-- PANNELLO SINISTRO: Ricerca + Tabella + Pulsanti -->
         <VBox minWidth="420.0" spacing="10.0">
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
@@ -32,15 +31,15 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
                         <Label text="Cerca per cognome o e-mail:" />
-                        <TextField promptText="Inserisci cognome o e-mail..." HBox.hgrow="ALWAYS" />
+                        <TextField fx:id="cercaField" onAction="#cercaDocenti" promptText="Inserisci cognome o e-mail..." HBox.hgrow="ALWAYS" />
                     </children>
                 </HBox>
 
-                <TableView VBox.vgrow="ALWAYS">
+                <TableView fx:id="docentiTable" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn prefWidth="150.0" text="Cognome" />
-                        <TableColumn prefWidth="150.0" text="Nome" />
-                        <TableColumn prefWidth="220.0" text="E-mail" />
+                        <TableColumn fx:id="cognomeClm" prefWidth="150.0" text="Cognome" />
+                        <TableColumn fx:id="nomeClm" prefWidth="150.0" text="Nome" />
+                        <TableColumn fx:id="emailClm" prefWidth="220.0" text="E-mail" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -49,21 +48,20 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
-                        <Button mnemonicParsing="false" prefWidth="120.0" text="Nuovo docente" />
-                        <Button mnemonicParsing="false" prefWidth="90.0" text="Modifica" />
-                        <Button mnemonicParsing="false" prefWidth="90.0" text="Elimina" />
+                        <Button fx:id="nuovoDocenteButton" mnemonicParsing="false" onAction="#nuovoDocente" prefWidth="120.0" text="Nuovo docente" />
+                        <Button fx:id="modificaButton" mnemonicParsing="false" onAction="#modificaDocente" prefWidth="90.0" text="Modifica" />
+                        <Button fx:id="eliminaButton" mnemonicParsing="false" onAction="#eliminaDocente" prefWidth="90.0" text="Elimina" />
                     </children>
                 </HBox>
             </children>
         </VBox>
 
-        <!-- PANNELLO DESTRO: Form Nuovo / Modifica docente -->
         <VBox minWidth="260.0" prefWidth="300.0" spacing="15.0" SplitPane.resizableWithParent="false">
             <padding>
                 <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
             </padding>
             <children>
-                <Label text="Modifica docente">
+                <Label fx:id="testoLateraleLbl" text="Modifica docente">
                     <font>
                         <Font name="System Bold" size="16.0" />
                     </font>
@@ -83,13 +81,13 @@
                     </rowConstraints>
                     <children>
                         <Label text="E-mail:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <TextField promptText="nome.cognome@unisa.it" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        <TextField fx:id="emailField" promptText="nome.cognome@unisa.it" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
                         <Label text="Nome:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <TextField promptText="Nome" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <TextField fx:id="nomeField" promptText="Nome" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
                         <Label text="Cognome:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <TextField promptText="Cognome" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <TextField fx:id="cognomeField" promptText="Cognome" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                     </children>
                 </GridPane>
 
@@ -98,8 +96,8 @@
                         <Insets top="8.0" />
                     </padding>
                     <children>
-                        <Button mnemonicParsing="false" prefWidth="90.0" text="Salva" />
-                        <Button mnemonicParsing="false" prefWidth="90.0" text="Annulla" />
+                        <Button fx:id="salvaButton" mnemonicParsing="false" onAction="#salvaDocente" prefWidth="90.0" text="Salva" />
+                        <Button fx:id="annullaButton" mnemonicParsing="false" onAction="#annullaDocente" prefWidth="90.0" text="Annulla" />
                     </children>
                 </HBox>
             </children>
