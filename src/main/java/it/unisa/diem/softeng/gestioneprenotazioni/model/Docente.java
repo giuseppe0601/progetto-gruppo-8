@@ -159,7 +159,6 @@ public class Docente implements Comparable<Docente>, Serializable {
      * @brief Restituisce la rappresentazione testuale del docente.
      *
      * Formatta nome e cognome del docente in una stringa leggibile,
-     * utilizzata per esempio nei menu a tendina dell'interfaccia utente.
      *
      * @return una stringa contenente il nome e il cognome del docente
      */
