@@ -69,12 +69,24 @@ public class Archivio  implements Serializable{
     }
     
     /**
-     * @brief Aggiunge un docente all'archivio.
-     *
-     * @param d il docente da inserire
-     */
-    void aggiungiDocente(Docente d){
+     * @brief Aggiunge un docente e mantiene la lista ordinata.
+     * @param d il docente da aggiungere
+     * @post d è presente nella lista dei docenti, che resta ordinata
+    */
+    void aggiungiDocente(Docente d) {
         this.docenti.add(d);
+        riordinaDocenti();
+    }
+    
+    
+    /**
+     * @brief Riordina la lista dei docenti per cognome, nome ed e-mail.
+     *
+     * Va chiamato anche dopo la modifica di un docente, perché cambiando
+     * cognome o nome l'ordine può non essere più valido.
+    */
+    void riordinaDocenti() {
+        Collections.sort(this.docenti);
     }
     
     /**
@@ -87,12 +99,13 @@ public class Archivio  implements Serializable{
     }
     
     /**
-     * @brief Aggiunge una prenotazione all'archivio.
-     *
-     * @param p la prenotazione da inserire
-     */
-    void aggiungiPrenotazione(Prenotazione p){
+     * @brief Aggiunge una prenotazione e mantiene la lista ordinata.
+     * @param p la prenotazione da aggiungere
+     * @post p è presente nella lista delle prenotazioni, che resta ordinata
+    */
+    void aggiungiPrenotazione(Prenotazione p) {
         this.prenotazioni.add(p);
+        Collections.sort(this.prenotazioni);
     }
     
     /**
