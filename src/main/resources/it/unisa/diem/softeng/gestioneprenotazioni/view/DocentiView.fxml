@@ -61,7 +61,7 @@
                 <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
             </padding>
             <children>
-                <Label fx:id="testoLateraleLbl" text="Modifica docente">
+                <Label fx:id="testoLateraleLbl" text="Inserisci o modifica docenti">
                     <font>
                         <Font name="System Bold" size="16.0" />
                     </font>

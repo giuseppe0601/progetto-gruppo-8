@@ -85,9 +85,19 @@ public class DocentiViewController implements Initializable {
     
     private ObservableList <Docente> docentiList;
     
+    // Proprietà che tiene conto se si è nella fase di inserimento di un nuovo docente
+    // (generalmente va a true se si preme "Nuovo docente" e a false quando si esce dalla fase di inserimento
     BooleanProperty staInserendoProperty;
     
+    // Proprietà che tiene conto se si è nella fase di modifica di un docente esistente
+    // (generalmente va a true se si preme "Modifica" e a false quando si esce dalla fase di modifica
     BooleanProperty staModificandoProperty;
+    
+    // Proprietà che tiene conto se si è in fase di inserimento o modifica
+    BooleanProperty staCompilandoForm;
+    
+    // Proprietà che tiene conto se nessun elemento è selezionato
+    BooleanProperty isNotSelezionato;
 
 
     /**
@@ -95,13 +105,14 @@ public class DocentiViewController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        docentiList = FXCollections.observableArrayList();
-        docentiTable.setItems(docentiList);
         
         // ****PROVA****
         archivio = new Archivio();
         gestoreDocenti = new GestoreDocenti(archivio, null);
         //***************
+        
+        docentiList = FXCollections.observableArrayList(gestoreDocenti.getDocenti());
+        docentiTable.setItems(docentiList);
         
         
         // imposta la proprietà da mostrare nelle colonne
@@ -110,6 +121,7 @@ public class DocentiViewController implements Initializable {
         nomeClm.setCellValueFactory(new PropertyValueFactory("nome"));
         
         emailClm.setCellValueFactory(new PropertyValueFactory("email"));
+        //************************
         
         
         // rende le colonne editabili (insieme a tableView.setEditable(true) e a setOnEditCommit della colonna
@@ -118,20 +130,43 @@ public class DocentiViewController implements Initializable {
         nomeClm.setCellFactory (TextFieldTableCell.forTableColumn());
         
         emailClm.setCellFactory (TextFieldTableCell.forTableColumn());
+        //************************
         
-        // property che tiene conto se si è nella fase di inserimento di un nuovo docente
-        // (generalmente va a true se si preme "Nuovo docente" e a false quando si esce dalla fase di inserimento
+        
+        // Blocco che imposta le Proprietà
         staInserendoProperty = new SimpleBooleanProperty(false);
-        
-        // property che tiene conto se si è nella fase di modifica di un docente esistente
-        // (generalmente va a true se si preme "Modifica" e a false quando si esce dalla fase di modifica
         staModificandoProperty = new SimpleBooleanProperty(false);
         
-        // disabilita il pulsante annulla se non ci si trova in fase di compilazione del form
-        annullaButton.disableProperty().bind((staInserendoProperty.or(staModificandoProperty)).not());
+
+        staCompilandoForm = new SimpleBooleanProperty(false);
+        staCompilandoForm.bind(staInserendoProperty.or(staModificandoProperty));
         
-        // disabilita il pulsante modifica se ci si trova già in fase di compilazione del form
-        modificaButton.disableProperty().bind((staModificandoProperty.or(staInserendoProperty)).not());
+        
+        isNotSelezionato = new SimpleBooleanProperty(false);
+        isNotSelezionato.bind(docentiTable.getSelectionModel().selectedItemProperty().isNull());
+        //************************
+        
+        // disabilita il pulsante annulla se non ci si trova in fase di compilazione del form
+        annullaButton.disableProperty().bind(staCompilandoForm.not());
+        
+        
+        // disabilita il pulsante modifica se ci si trova già in fase di compilazione del form oppure se nessun elemento della tableview è selezionato
+        modificaButton.disableProperty().bind(staCompilandoForm.or(isNotSelezionato));
+        
+        
+        // disattiva i campi di input se non ci si trova in fase di inserimento o modifica di un docente
+        emailField.disableProperty().bind(staCompilandoForm.not());
+        
+        nomeField.disableProperty().bind(staCompilandoForm.not());
+        
+        cognomeField.disableProperty().bind(staCompilandoForm.not());
+        //************************
+        
+        // disabilita il pulsante elimina se ci si trova in fase di inserimento o modifica di un docente oppure se nessun elemento è selezionato
+        eliminaButton.disableProperty().bind(staCompilandoForm.or(isNotSelezionato));
+        
+        // disabilita il pulsante nuovodocente se si è già in fase di inserimento o modifica
+        nuovoDocenteButton.disableProperty().bind(staCompilandoForm);
         
         
     }    
@@ -201,7 +236,7 @@ public class DocentiViewController implements Initializable {
         
         staModificandoProperty.set(false);
         
-        testoLateraleLbl.textProperty().setValue("Inserisci o Modifica docenti");
+        testoLateraleLbl.textProperty().setValue("Inserisci o modifica docenti");
     }
 
     @FXML
@@ -212,7 +247,7 @@ public class DocentiViewController implements Initializable {
         
         staModificandoProperty.set(false);
         
-        testoLateraleLbl.textProperty().setValue("Inserisci o Modifica docenti");
+        testoLateraleLbl.textProperty().setValue("Inserisci o modifica docenti");
     }
     
     
