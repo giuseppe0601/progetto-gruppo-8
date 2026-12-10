@@ -25,7 +25,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
  *
- * @author 
+ * @author
  */
 public class AuleViewController implements Initializable {
 
@@ -48,7 +48,7 @@ public class AuleViewController implements Initializable {
     @FXML
     private TableColumn<Aula, Integer> pianoClm;
     @FXML
-    private TableColumn<Aula, Integer> CapienzaClm;
+    private TableColumn<Aula, Integer> capienzaClm;
     @FXML
     private Button nuovaAulaButton;
     @FXML
@@ -68,7 +68,7 @@ public class AuleViewController implements Initializable {
     @FXML
     private Button salvaButton;
     @FXML
-    private Button AnnullaButton;
+    private Button annullaButton;
 
     private ObservableList<Aula> auleList;
 
@@ -100,7 +100,7 @@ public class AuleViewController implements Initializable {
 
         pianoClm.setCellValueFactory(new PropertyValueFactory("piano"));
 
-        CapienzaClm.setCellValueFactory(new PropertyValueFactory("capienza"));
+        capienzaClm.setCellValueFactory(new PropertyValueFactory("capienza"));
 
         //stato del form
         staInserendoProperty = new SimpleBooleanProperty(false);
@@ -126,7 +126,7 @@ public class AuleViewController implements Initializable {
 
         salvaButton.disableProperty().bind(formApertoBinding.not().or(isCampoVuotoBinding));
 
-        AnnullaButton.disableProperty().bind(formApertoBinding.not());
+        annullaButton.disableProperty().bind(formApertoBinding.not());
 
         //tabella bloccata mentre si compila il form
         auleTable.disableProperty().bind(formApertoBinding);
@@ -163,7 +163,6 @@ public class AuleViewController implements Initializable {
 
     //ricarica la tabella dal gestore, con un criterio di ricerca alla volta
     public void aggiorna() {
-
 
     }
 
