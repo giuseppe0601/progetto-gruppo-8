@@ -245,6 +245,7 @@ public class PrenotazioniViewController implements Initializable {
     private void nuovaPrenotazione(ActionEvent event) {
 
         prenotazioniTable.getSelectionModel().clearSelection();
+        auleLibereList.getSelectionModel().clearSelection();
 
         svuotaCampi();
 
