@@ -278,6 +278,7 @@ public class DocentiViewController implements Initializable {
                 gestoreDocenti.aggiungi(new Docente(email, nome, cognome));
             } else {
                 gestoreDocenti.modifica(docenteInModifica, email, nome, cognome);
+                docentiTable.getSelectionModel().clearSelection();
             }
 
             //si arriva qui solo se l'operazione è riuscita
