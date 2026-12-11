@@ -55,8 +55,15 @@ public class MainViewController implements Initializable {
             auleViewController.inizializza(gestoreAule, archivio, persistenza);
         }
         if (prenotazioniViewController != null) {
-            //prenotazioniViewController.inizializza(gestorePrenotazioni, archivio, persistenza);
+            prenotazioniViewController.inizializza(gestorePrenotazioni, archivio, persistenza);
+            // Quando si apre la scheda Prenotazioni, ricarica aule, docenti e prenotazioni
+            prenotazioniTab.setOnSelectionChanged(e -> {
+                if (prenotazioniTab.isSelected()) {
+                    prenotazioniViewController.aggiorna();
+                }
+            });
         }
+
     }
 
 }
