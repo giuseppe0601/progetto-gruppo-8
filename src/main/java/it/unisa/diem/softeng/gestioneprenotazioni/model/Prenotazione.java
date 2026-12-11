@@ -185,6 +185,17 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce l'orario della prenotazione in forma leggibile.
+     *
+     * Unisce ora di inizio e ora di fine in un'unica stringa
+     *
+     * @return l'orario nel formato "09:00 - 11:00"
+     */
+    public String getOrario() {
+        return oraInizio + " - " + oraFine;
+    }
+
+    /**
      * @return l'identificativo della serie, NESSUNA_SERIE se è singola
      */
     public int getIdSerie() {
