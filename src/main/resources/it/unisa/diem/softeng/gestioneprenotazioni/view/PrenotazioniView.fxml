@@ -49,8 +49,8 @@
                         <TableColumn fx:id="orarioClm" prefWidth="100.0" text="Orario" />
                         <TableColumn fx:id="aulaClm" prefWidth="90.0" text="Aula" />
                         <TableColumn fx:id="docenteClm" prefWidth="130.0" text="Docente" />
-                        <TableColumn fx:id="attivitaClm" prefWidth="120.0" text="Attività" />
-                        <TableColumn fx:id="ricorrenzaClm" prefWidth="90.0" text="Ricorrenza" />
+                        <TableColumn fx:id="attivitaClm" prefWidth="120.0" text="Tipo attività" />
+                        <TableColumn fx:id="ricorrenzaClm" prefWidth="90.0" text="Fino al" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -110,7 +110,7 @@
                     </children>
                 </HBox>
  
-                <ListView fx:id="auleLibereList" prefHeight="80.0" />
+                <ListView fx:id="auleLibereList" />
  
                 <Label fx:id="testoLateraleLbl" text="Nuova prenotazione">
                     <font>
