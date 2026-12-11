@@ -38,7 +38,7 @@ public class GestoreDocenti {
     }
 
     /**
-     * @brief Cerca i docenti il cui nome, cognome o e-mail contiene il testo
+     * @brief Cerca i docenti il cui cognome o e-mail contiene il testo
      * indicato.
      *
      * La ricerca non distingue maiuscole e minuscole.
@@ -51,8 +51,7 @@ public class GestoreDocenti {
         List<Docente> trovati = new ArrayList<>();
         while (i.hasNext()) {
             Docente d = i.next();
-            if (d.getNome().toLowerCase().contains(s.toLowerCase())
-                    || d.getCognome().toLowerCase().contains(s.toLowerCase())
+            if (d.getCognome().toLowerCase().contains(s.toLowerCase())
                     || d.getEmail().toLowerCase().contains(s.toLowerCase())) {
                 trovati.add(d);
             }
