@@ -203,9 +203,12 @@ public class PrenotazioniViewController implements Initializable {
         auleLibereList.getSelectionModel().selectedItemProperty().addListener((obs, vecchia, nuova) -> {
             if (nuova != null && staInserendoProperty.get()) {
                 aulaCBox.setValue(nuova);
+                dataPicker.setValue(cercaDataPicker.valueProperty().getValue());
+                oraInizioField.setText(cercaOraInizioField.textProperty().getValue());
+                oraFineField.setText(cercaOraFineField.textProperty().getValue());
             }
         });
-
+      
     }
 
     // Riceve gli oggetti del model da MainViewController
