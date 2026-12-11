@@ -165,6 +165,9 @@ public class DocentiViewController implements Initializable {
         
         salvaButton.disableProperty().bind(formApertoBinding.not().or(isCampoVuotoBinding));
         
+        //ricerca: la tabella si aggiorna a ogni carattere scritto
+        cercaField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
+        
     }    
 
 
