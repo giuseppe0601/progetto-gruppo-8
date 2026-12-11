@@ -52,7 +52,7 @@ public class Main extends Application {
         Parent root = loader.load();
         MainViewController controller = loader.getController();
 
-        //controller.inizializza(gestoreDocenti, gestoreAule, gestorePrenotazioni, archivio, persistenza);
+        controller.inizializza(gestoreDocenti, gestoreAule, gestorePrenotazioni, archivio, persistenza);
         
         Scene scene = new Scene(root);
         primaryStage.setTitle("Gestione Prenotazioni Aule");

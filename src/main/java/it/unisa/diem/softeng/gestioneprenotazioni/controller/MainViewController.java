@@ -5,6 +5,11 @@
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
+import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreAule;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreDocenti;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.GestorePrenotazioni;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.PersistenzaArchivio;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
@@ -24,13 +29,34 @@ public class MainViewController implements Initializable {
     private Tab auleTab;
     @FXML
     private Tab prenotazioniTab;
+    @FXML
+    private DocentiViewController docentiViewController;
+    @FXML
+    private AuleViewController auleViewController;
+    @FXML
+    private PrenotazioniViewController prenotazioniViewController;
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-    }    
-    
+    }
+
+    public void inizializza(GestoreDocenti gestoreDocenti,
+            GestoreAule gestoreAule,
+            GestorePrenotazioni gestorePrenotazioni,
+            Archivio archivio,
+            PersistenzaArchivio persistenza) {
+        if (docentiViewController != null) {
+            docentiViewController.inizializza(gestoreDocenti, archivio, persistenza);
+        }
+        if (auleViewController != null) {
+            auleViewController.inizializza(gestoreAule, archivio, persistenza);
+        }
+        if (prenotazioniViewController != null) {
+            //prenotazioniViewController.inizializza(gestorePrenotazioni, archivio, persistenza);
+        }
+    }
+
 }
