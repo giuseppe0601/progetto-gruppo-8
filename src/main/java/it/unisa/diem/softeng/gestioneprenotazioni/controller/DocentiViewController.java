@@ -301,6 +301,7 @@ public class DocentiViewController implements Initializable {
     @FXML
     private void annullaDocente(ActionEvent event) {
        
+        docentiTable.getSelectionModel().clearSelection();
         chiudiForm();
         
     }
