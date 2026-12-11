@@ -24,8 +24,13 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
+ * @brief Controller della scheda Aule.
  *
- * @author
+ * Mostra le aule in una tabella, permette di cercarle per nome, codice
+ * o capienza minima, e gestisce il form laterale per inserire,
+ * modificare ed eliminare un'aula. Dopo ogni modifica salva l'archivio.
+ *
+ * @author giuseppeguerriero
  */
 public class AuleViewController implements Initializable {
 
@@ -70,20 +75,38 @@ public class AuleViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
+    /** Lista mostrata nella tabella. */
     private ObservableList<Aula> auleList;
 
-    // oggetti del model
+    /** Gestore delle operazioni sulle aule. */
     private GestoreAule gestoreAule;
+
+    /** Archivio da salvare dopo ogni modifica. */
     private Archivio archivio;
+
+    /** Oggetto che salva l'archivio su file. */
     private PersistenzaArchivio persistenza;
 
-    // aula che si sta modificando
+    /** Aula che si sta modificando. */
     private Aula aulaInModifica;
 
-    // stato del form laterale
+    /** Vero mentre il form è aperto per inserire una nuova aula. */
     private BooleanProperty staInserendoProperty;
+
+    /** Vero mentre il form è aperto per modificare un'aula. */
     private BooleanProperty staModificandoProperty;
 
+    /**
+     * @brief Prepara la scheda dopo il caricamento dell'FXML.
+     *
+     * Collega le colonne agli attributi di Aula, imposta i binding che
+     * attivano e disattivano pulsanti e campi, e registra i listener
+     * della ricerca. Il gestore non è ancora disponibile: arriva con
+     * inizializza().
+     *
+     * @param url non usato
+     * @param rb non usato
+     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
@@ -142,7 +165,7 @@ public class AuleViewController implements Initializable {
 
         capienzaField.disableProperty().bind(formApertoBinding.not());
 
-        //ricerca: la tabella si aggiorna a ogni carattere scritto ?? da rivedere
+        //ricerca: la tabella si aggiorna a ogni carattere scritto
         cercaNomeField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
         cercaCodiceField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
@@ -151,6 +174,15 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Riceve gli oggetti del model e riempie la tabella.
+     *
+     * Viene chiamato da MainViewController dopo il caricamento della scheda.
+     *
+     * @param gestoreAule gestore delle aule
+     * @param archivio archivio da salvare dopo ogni modifica
+     * @param persistenza oggetto che salva l'archivio su file
+     */
     public void inizializza(GestoreAule gestoreAule, Archivio archivio, PersistenzaArchivio persistenza) {
 
         this.gestoreAule = gestoreAule;
@@ -161,7 +193,14 @@ public class AuleViewController implements Initializable {
 
     }
 
-    // Ricarica la tabella dal gestore, con un criterio di ricerca alla volta
+    /**
+     * @brief Ricarica la tabella dal gestore.
+     *
+     * Usa un criterio di ricerca alla volta, nell'ordine nome, codice,
+     * capienza minima. Se tutti i campi di ricerca sono vuoti mostra
+     * tutte le aule. Se la capienza non è un numero la tabella resta vuota.
+     */
+    
     public void aggiorna() {
 
         String nome = cercaNomeField.getText();
@@ -185,7 +224,7 @@ public class AuleViewController implements Initializable {
             try {
                 auleList.setAll(gestoreAule.cercaPerCapienza(Integer.parseInt(capienza)));
             } catch (NumberFormatException e) {
-                // Testo non numerico: tabella vuota
+                // Se capienza non è un numero la tabella non deve mostrare nulla
                 auleList.clear();
             }
             return;
@@ -195,6 +234,11 @@ public class AuleViewController implements Initializable {
         auleList.setAll(gestoreAule.getAule());
     }
 
+    /**
+     * @brief Apre il form vuoto per inserire una nuova aula.
+     *
+     * @param event evento del pulsante Nuova aula
+     */
     @FXML
     private void nuovaAula(ActionEvent event) {
 
@@ -210,6 +254,11 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Apre il form con i dati dell'aula selezionata.
+     *
+     * @param event evento del pulsante Modifica
+     */
     @FXML
     private void modificaAula(ActionEvent event) {
 
@@ -223,12 +272,19 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Elimina l'aula selezionata dopo la conferma dell'utente.
+     *
+     * Insieme all'aula vengono eliminate le sue prenotazioni future.
+     *
+     * @param event evento del pulsante Elimina
+     */
     @FXML
     private void eliminaAula(ActionEvent event) {
 
         Aula a = auleTable.getSelectionModel().getSelectedItem();
 
-        if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerranno eliminate anche le sue prenotazioni future.")) {
+        if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerranno eliminate anche " + gestoreAule.contaPrenotazioniFuture(a) + " prenotazioni future.")) {
             return;
         }
 
@@ -240,6 +296,14 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Salva l'aula inserita o modificata nel form.
+     *
+     * Converte piano e capienza in numeri e passa i dati al gestore.
+     * Se i dati non sono validi mostra un errore e lascia il form aperto.
+     *
+     * @param event evento del pulsante Salva
+     */
     @FXML
     private void salvaAula(ActionEvent event) {
 
@@ -265,6 +329,7 @@ public class AuleViewController implements Initializable {
                 gestoreAule.aggiungi(new Aula(codice, nome, edificio, piano, capienza));
             } else {
                 gestoreAule.modifica(aulaInModifica, codice, nome, edificio, piano, capienza);
+                auleTable.getSelectionModel().clearSelection();
             }
 
             //si arriva qui solo se l'operazione è riuscita
@@ -281,6 +346,11 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Chiude il form senza salvare.
+     *
+     * @param event evento del pulsante Annulla
+     */
     @FXML
     private void annullaAula(ActionEvent event) {
 
@@ -288,6 +358,11 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Salva l'archivio su file.
+     *
+     * Se il salvataggio non riesce mostra un messaggio di errore.
+     */
     private void saveArchivio() {
 
         try {
@@ -298,6 +373,9 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Chiude il form e lo riporta allo stato iniziale.
+     */
     private void chiudiForm() {
 
         staInserendoProperty.set(false);
@@ -312,6 +390,11 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Copia nei campi del form i dati di un'aula.
+     *
+     * @param a aula da mostrare nel form
+     */
     private void riempiCampi(Aula a) {
 
         codiceField.setText(a.getCodice());
@@ -322,6 +405,9 @@ public class AuleViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Svuota tutti i campi del form.
+     */
     private void svuotaCampi() {
 
         codiceField.clear();
