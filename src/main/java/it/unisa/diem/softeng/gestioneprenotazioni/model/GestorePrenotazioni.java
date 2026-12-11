@@ -119,8 +119,13 @@ public class GestorePrenotazioni {
      * @return le occorrenze create
      * @throws GestioneException se un'occorrenza non è valida o è in conflitto
      */
-    public List<Prenotazione> inserisciRicorrente(Prenotazione prima, LocalDate dataTermine) throws GestioneException ,DatiNonValidiException{
-        
+    public List<Prenotazione> inserisciRicorrente(Prenotazione prima, LocalDate dataTermine) throws GestioneException {
+
+        // la data di termine non può precedere la prima occorrenza
+        if (dataTermine.isBefore(prima.getData())) {
+            throw new DatiNonValidiException("La data di termine deve essere uguale o successiva alla data della prenotazione.");
+        }
+
         List<Prenotazione> prenotazioniRicorrenti = new ArrayList<>();
         int idSerie = nuovoIdSerie();
         LocalDate data = prima.getData();
@@ -277,13 +282,15 @@ public class GestorePrenotazioni {
 
         while (i.hasNext()) {
             Prenotazione p = i.next();
-            if (p.getAula().equals(aula))
-                if (p.orarioSiSovrappone(data,inizio,fine)) 
+            if (p.getAula().equals(aula)) {
+                if (p.orarioSiSovrappone(data, inizio, fine)) {
                     return false;
+                }
+            }
         }
         return true;
     }
-    
+
     /**
      * Dice se il docente non ha prenotazioni sovrapposte nella data e
      * nell'orario indicati.
@@ -293,9 +300,11 @@ public class GestorePrenotazioni {
 
         while (i.hasNext()) {
             Prenotazione p = i.next();
-            if (p.getDocente().equals(docente))
-                if (p.orarioSiSovrappone(data,inizio,fine)) 
+            if (p.getDocente().equals(docente)) {
+                if (p.orarioSiSovrappone(data, inizio, fine)) {
                     return false;
+                }
+            }
         }
         return true;
     }
