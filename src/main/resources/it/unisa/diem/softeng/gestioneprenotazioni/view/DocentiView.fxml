@@ -37,9 +37,9 @@
 
                 <TableView fx:id="docentiTable" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="cognomeClm" prefWidth="150.0" text="Cognome" />
-                        <TableColumn fx:id="nomeClm" prefWidth="150.0" text="Nome" />
-                        <TableColumn fx:id="emailClm" prefWidth="220.0" text="E-mail" />
+                        <TableColumn fx:id="cognomeClm" editable="false" prefWidth="150.0" text="Cognome" />
+                        <TableColumn fx:id="nomeClm" editable="false" prefWidth="150.0" text="Nome" />
+                        <TableColumn fx:id="emailClm" editable="false" prefWidth="220.0" text="E-mail" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

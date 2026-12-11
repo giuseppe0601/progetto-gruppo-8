@@ -7,6 +7,8 @@ package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.ElementoDuplicatoException;
+import it.unisa.diem.softeng.gestioneprenotazioni.exception.GestioneException;
+import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Aula;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Docente;
@@ -87,6 +89,8 @@ public class DocentiViewController implements Initializable {
     
     private ObservableList <Docente> docentiList;
     
+    private Docente docenteInModifica;
+    
     // Proprietà che tiene conto se si è nella fase di inserimento di un nuovo docente
     // (generalmente va a true se si preme "Nuovo docente" e a false quando si esce dalla fase di inserimento
     BooleanProperty staInserendoProperty;
@@ -105,12 +109,8 @@ public class DocentiViewController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         
-        // ****PROVA****
-        archivio = new Archivio();
-        gestoreDocenti = new GestoreDocenti(archivio, null);
-        //***************
         
-        docentiList = FXCollections.observableArrayList(gestoreDocenti.getDocenti());
+        docentiList = FXCollections.observableArrayList();
         docentiTable.setItems(docentiList);
         
         
@@ -171,79 +171,148 @@ public class DocentiViewController implements Initializable {
     @FXML
     private void nuovoDocente(ActionEvent event) {
         
-        testoLateraleLbl.textProperty().setValue("Nuovo docente");
-        
+        docentiTable.getSelectionModel().clearSelection();
+
+        svuotaCampi();
+
+        docenteInModifica = null;
+
         staInserendoProperty.set(true);
         
         staModificandoProperty.set(false);
+
+        testoLateraleLbl.setText("Inserimento nuovo docente aula");
         
-        
-        
-        
+    }
+    
+    private void svuotaCampi() {
+
+        emailField.clear();
+        nomeField.clear();
+        cognomeField.clear();
+
+    }
+    
+    private void riempiCampi(Docente d) {
+
+        emailField.setText(d.getEmail());
+        nomeField.setText(d.getNome());
+        cognomeField.setText(d.getCognome());
         
     }
 
     @FXML
     private void modificaDocente(ActionEvent event) {
         
-        testoLateraleLbl.textProperty().setValue("Modifica docente");
-        
-        staInserendoProperty.set(false);
-        
+        docenteInModifica = docentiTable.getSelectionModel().getSelectedItem();
+
+        riempiCampi(docenteInModifica);
+
         staModificandoProperty.set(true);
+
+        testoLateraleLbl.setText("Modifica aula " + docenteInModifica.getEmail());
         
     }
 
     @FXML
     private void eliminaDocente(ActionEvent event) {
+        
+        Docente d = docentiTable.getSelectionModel().getSelectedItem();
+
+        if (!Avvisi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?\nVerranno eliminate anche le sue prenotazioni future.")) {
+            return;
+        }
+
+        gestoreDocenti.elimina(d);
+
+        saveArchivio();
+
+        aggiorna();
+    }
+    
+    public void inizializza(GestoreDocenti gestoreDocenti, Archivio archivio, PersistenzaArchivio persistenza) {
+
+        this.gestoreDocenti = gestoreDocenti;
+        this.archivio = archivio;
+        this.persistenza = persistenza;
+
+        aggiorna();
+
+    }
+    
+    public void aggiorna(){
+        
+        String ricerca = cercaField.getText();
+
+        // Ricerca per nome
+        if (!ricerca.isEmpty()) {
+            docentiList.setAll(gestoreDocenti.cerca(ricerca));
+            return;
+        }
+
+        // Nessuna ricerca: mostra tutte le aule
+        docentiList.setAll(gestoreDocenti.getDocenti());
+        
+    }
+    
+    private void saveArchivio() {
+
+        try {
+            persistenza.salva(archivio);
+        } catch (PersistenzaException ex) {
+            Avvisi.errore("Salvataggio non riuscito: " + ex.getMessage());
+        }
+
     }
 
     @FXML
     private void salvaDocente(ActionEvent event) {
-        
-        if(staInserendoProperty.get() == true){
-            
-            try {
-            Docente d = new Docente(
-                emailField.getText().trim(), 
-                cognomeField.getText().trim(), 
-                nomeField.getText().trim()
-            );
-            
-            gestoreDocenti.aggiungi(d); // essendo in un blocco try-catch se lancia un eccezione automaticamente salta l'add alla lista osservabile non aggiornandola
-            docentiList.add(d);
-            
-            } catch (DatiNonValidiException ex) {
-                System.out.println("DatiNonValidiException"); //ancora da implementare
-            } catch (ElementoDuplicatoException ex) {
-                System.out.println("ElementoDuplicatoException"); //ancora da implementare
+
+        String email = emailField.getText().trim();
+        String nome = nomeField.getText().trim();
+        String cognome = cognomeField.getText().trim();
+
+        try {
+
+            if (staInserendoProperty.get()) {
+                gestoreDocenti.aggiungi(new Docente(email, nome, cognome));
+            } else {
+                gestoreDocenti.modifica(docenteInModifica, email, nome, cognome);
             }
-            
-            
-        } else{ //da implementare
-            
-            
-            
+
+            //si arriva qui solo se l'operazione è riuscita
+            saveArchivio();
+
+            chiudiForm();
+
+            aggiorna();
+
+        } catch (GestioneException ex) {
+            //dati non validi o codice duplicato: il form resta aperto
+            Avvisi.errore(ex.getMessage());
         }
         
-        
-        
-        staInserendoProperty.set(false);
-        
-        staModificandoProperty.set(false);
-        
-        testoLateraleLbl.textProperty().setValue("Inserisci o modifica docenti");
     }
 
     @FXML
     private void annullaDocente(ActionEvent event) {
+       
+        chiudiForm();
         
-        
+    }
+    
+    private void chiudiForm() {
+
         staInserendoProperty.set(false);
-        
+
         staModificandoProperty.set(false);
-        
-        testoLateraleLbl.textProperty().setValue("Inserisci o modifica docenti");
+
+        docenteInModifica = null;
+
+        svuotaCampi();
+
+        testoLateraleLbl.setText("");
+
     }
     
     
