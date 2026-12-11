@@ -49,10 +49,6 @@ import javafx.scene.layout.VBox;
  */
 public class DocentiViewController implements Initializable {
 
-    private GestoreDocenti gestoreDocenti;
-    private Archivio archivio;
-    private PersistenzaArchivio persistenza;
-    
     
     @FXML
     private TextField cercaField;
@@ -83,6 +79,12 @@ public class DocentiViewController implements Initializable {
     @FXML
     private Button annullaButton;
     
+    
+    private GestoreDocenti gestoreDocenti;
+    private Archivio archivio;
+    private PersistenzaArchivio persistenza;
+    
+    
     private ObservableList <Docente> docentiList;
     
     // Proprietà che tiene conto se si è nella fase di inserimento di un nuovo docente
@@ -92,9 +94,6 @@ public class DocentiViewController implements Initializable {
     // Proprietà che tiene conto se si è nella fase di modifica di un docente esistente
     // (generalmente va a true se si preme "Modifica" e a false quando si esce dalla fase di modifica
     BooleanProperty staModificandoProperty;
-    
-    // Proprietà che tiene conto se si è in fase di inserimento o modifica
-    BooleanProperty staCompilandoForm;
     
     // Proprietà che tiene conto se nessun elemento è selezionato
     BooleanProperty isNotSelezionato;
@@ -124,50 +123,47 @@ public class DocentiViewController implements Initializable {
         //************************
         
         
-        // rende le colonne editabili (insieme a tableView.setEditable(true) e a setOnEditCommit della colonna
-        cognomeClm.setCellFactory (TextFieldTableCell.forTableColumn());
-        
-        nomeClm.setCellFactory (TextFieldTableCell.forTableColumn());
-        
-        emailClm.setCellFactory (TextFieldTableCell.forTableColumn());
-        //************************
-        
-        
         // Blocco che imposta le Proprietà
         staInserendoProperty = new SimpleBooleanProperty(false);
         staModificandoProperty = new SimpleBooleanProperty(false);
         
 
-        staCompilandoForm = new SimpleBooleanProperty(false);
-        staCompilandoForm.bind(staInserendoProperty.or(staModificandoProperty));
+        BooleanBinding formApertoBinding = staInserendoProperty.or(staModificandoProperty);
         
         
         isNotSelezionato = new SimpleBooleanProperty(false);
         isNotSelezionato.bind(docentiTable.getSelectionModel().selectedItemProperty().isNull());
+        
+        BooleanBinding isCampoVuotoBinding = nomeField.textProperty().isEmpty()
+                .or(cognomeField.textProperty().isEmpty())
+                .or(emailField.textProperty().isEmpty());
         //************************
         
         // disabilita il pulsante annulla se non ci si trova in fase di compilazione del form
-        annullaButton.disableProperty().bind(staCompilandoForm.not());
+        annullaButton.disableProperty().bind(formApertoBinding.not());
         
         
         // disabilita il pulsante modifica se ci si trova già in fase di compilazione del form oppure se nessun elemento della tableview è selezionato
-        modificaButton.disableProperty().bind(staCompilandoForm.or(isNotSelezionato));
+        modificaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
         
         
         // disattiva i campi di input se non ci si trova in fase di inserimento o modifica di un docente
-        emailField.disableProperty().bind(staCompilandoForm.not());
+        emailField.disableProperty().bind(formApertoBinding.not());
         
-        nomeField.disableProperty().bind(staCompilandoForm.not());
+        nomeField.disableProperty().bind(formApertoBinding.not());
         
-        cognomeField.disableProperty().bind(staCompilandoForm.not());
+        cognomeField.disableProperty().bind(formApertoBinding.not());
         //************************
         
         // disabilita il pulsante elimina se ci si trova in fase di inserimento o modifica di un docente oppure se nessun elemento è selezionato
-        eliminaButton.disableProperty().bind(staCompilandoForm.or(isNotSelezionato));
+        eliminaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
         
         // disabilita il pulsante nuovodocente se si è già in fase di inserimento o modifica
-        nuovoDocenteButton.disableProperty().bind(staCompilandoForm);
+        nuovoDocenteButton.disableProperty().bind(formApertoBinding);
         
+        docentiTable.disableProperty().bind(formApertoBinding);
+        
+        salvaButton.disableProperty().bind(formApertoBinding.not().or(isCampoVuotoBinding));
         
     }    
 
