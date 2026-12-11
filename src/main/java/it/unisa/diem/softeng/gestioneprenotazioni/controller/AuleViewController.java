@@ -34,7 +34,7 @@ public class AuleViewController implements Initializable {
     @FXML
     private TextField cercaCodiceField;
     @FXML
-    private TextField CercaCapienzaFiled;
+    private TextField cercaCapienzaField;
     @FXML
     private Label testoLateraleLbl;
     @FXML
@@ -147,7 +147,7 @@ public class AuleViewController implements Initializable {
 
         cercaCodiceField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
-        CercaCapienzaFiled.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
+        cercaCapienzaField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
     }
 
@@ -161,9 +161,38 @@ public class AuleViewController implements Initializable {
 
     }
 
-    //ricarica la tabella dal gestore, con un criterio di ricerca alla volta
+    // Ricarica la tabella dal gestore, con un criterio di ricerca alla volta
     public void aggiorna() {
 
+        String nome = cercaNomeField.getText();
+        String codice = cercaCodiceField.getText();
+        String capienza = cercaCapienzaField.getText();
+
+        // Ricerca per nome
+        if (!nome.isEmpty()) {
+            auleList.setAll(gestoreAule.cerca(nome));
+            return;
+        }
+
+        // Ricerca per codice
+        if (!codice.isEmpty()) {
+            auleList.setAll(gestoreAule.cerca(codice));
+            return;
+        }
+
+        // Ricerca per capienza minima
+        if (!capienza.isEmpty()) {
+            try {
+                auleList.setAll(gestoreAule.cercaPerCapienza(Integer.parseInt(capienza)));
+            } catch (NumberFormatException e) {
+                // Testo non numerico: tabella vuota
+                auleList.clear();
+            }
+            return;
+        }
+
+        // Nessuna ricerca: mostra tutte le aule
+        auleList.setAll(gestoreAule.getAule());
     }
 
     @FXML
