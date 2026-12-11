@@ -74,7 +74,7 @@ public class Docente implements Comparable<Docente>, Serializable {
      * @throws DatiNonValidiException se il formato dell'e-mail non è valido
      */
     public void controllaEmail(String email) throws DatiNonValidiException{
-            if(!email.matches("^[a-z]\\.[a-z0-9]+@unisa\\.it$")){
+            if(!email.trim().matches("^[a-z]\\.[a-z]+[0-9]*@unisa\\.it$")){
                 throw new DatiNonValidiException("Formato email non valido, deve rispettare il modello: inizialeNome.cognome@unisa.it");
             }
     }
