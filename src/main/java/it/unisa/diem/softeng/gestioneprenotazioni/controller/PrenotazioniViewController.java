@@ -1,5 +1,6 @@
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
+import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.GestioneException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
@@ -20,6 +21,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -336,7 +338,13 @@ public class PrenotazioniViewController implements Initializable {
                     attivitaField.getText().trim(), dataPicker.getValue(), inizio, fine);
 
             if (ricorrenteCheck.isSelected()) {
-                gestorePrenotazioni.inserisciRicorrente(p, dataTerminePicker.getValue());
+                try {
+                gestorePrenotazioni.inserisciRicorrente(p, dataTerminePicker.getValue());}
+                catch (DatiNonValidiException ex) {
+                
+                    Avvisi.errore("La data di termine della serie ricorrente dev'essere uguale o successiva alla data di inizio");
+                
+                }
             } else {
                 gestorePrenotazioni.inserisci(p);
             }
