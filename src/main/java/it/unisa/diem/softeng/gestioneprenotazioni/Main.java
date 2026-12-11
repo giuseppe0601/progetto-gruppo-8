@@ -55,6 +55,12 @@ public class Main extends Application {
         controller.inizializza(gestoreDocenti, gestoreAule, gestorePrenotazioni, archivio, persistenza);
         
         Scene scene = new Scene(root);
+        
+        //istruzione per allegare il file .css
+        scene.getStylesheets().add(getClass()
+                .getResource("/it/unisa/diem/softeng/gestioneprenotazioni/view/stile.css")
+                .toExternalForm());
+        
         primaryStage.setTitle("Gestione Prenotazioni Aule");
         primaryStage.setScene(scene);
         primaryStage.show();
