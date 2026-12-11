@@ -10,7 +10,7 @@ import java.util.List;
  * @brief Contenitore centrale dei dati persistenti dell'applicazione.
  *
  * Racchiude le collezioni di docenti, aule e prenotazioni del sistema.
- * I metodi getter espongono viste non modificabili delle liste per proteggere
+ * I metodi getter espongono copie delle liste per proteggere
  * l'integrità dello stato interno, mentre le operazioni di aggiunta e rimozione
  * hanno visibilità di package così da essere invocate esclusivamente dai gestori
  * del model. Implementa Serializable per consentire il salvataggio binario su file.
@@ -44,7 +44,7 @@ public class Archivio  implements Serializable{
      * @return lista dei docenti in archivio
      */  
     public List<Docente> getDocenti() {
-        return this.docenti;
+        return new ArrayList<>(this.docenti);
     }
     
     /**
@@ -52,7 +52,7 @@ public class Archivio  implements Serializable{
      * @return lista delle aule in archivio
      */
     public List<Aula> getAule() {
-        return this.aule;
+        return new ArrayList<>(this.aule);
     }
     
     /**
@@ -60,7 +60,7 @@ public class Archivio  implements Serializable{
      * @return lista delle prenotazioni in archivio
      */
     public List<Prenotazione> getPrenotazioni() {
-        return this.prenotazioni;
+        return new ArrayList<>(this.prenotazioni);
     }
     
     /**

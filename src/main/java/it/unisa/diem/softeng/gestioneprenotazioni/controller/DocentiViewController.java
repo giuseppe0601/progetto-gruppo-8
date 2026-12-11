@@ -210,7 +210,7 @@ public class DocentiViewController implements Initializable {
 
         staModificandoProperty.set(true);
 
-        testoLateraleLbl.setText("Modifica aula " + docenteInModifica.getEmail());
+        testoLateraleLbl.setText("Modifica docente " + docenteInModifica.getEmail());
         
     }
 
