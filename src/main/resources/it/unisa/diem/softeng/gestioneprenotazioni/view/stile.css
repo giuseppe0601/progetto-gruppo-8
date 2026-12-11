@@ -1,0 +1,192 @@
+/* ---------- Colori e font di base ---------- */
+.root {
+
+    -fx-background: #a91d1d;              /* sfondo delle finestre */
+    -fx-accent: #0F766E;                  /* accento (teal dell'SRS) */
+    -fx-focus-color: #0F766E;             /* bordo del campo selezionato */
+    -fx-faint-focus-color: rgba(15, 118, 110, 0.15);
+
+    -fx-selection-bar: #0F766E;           /* riga selezionata */
+    -fx-selection-bar-non-focused: #E2E8F0;
+
+    -fx-dark-text-color: #1E293B;         /* testo scuro */
+    -fx-mid-text-color: #1E293B;
+    -fx-text-box-border: #CBD5E1;         /* bordo dei campi */
+    -fx-box-border: #CBD5E1;
+    -fx-control-inner-background-alt: #F8FAFC;   /* righe alterne */
+}
+
+/* Testo normale delle etichette */
+.label {
+    -fx-text-fill: #1E293B;
+}
+
+/* ---------- Titoli dei pannelli laterali ---------- */
+#testoLateraleLbl,
+.titolo {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E293B;
+}
+
+/* Messaggio accanto al bottone Cerca (aule libere) */
+#testoAuleLibereLbl {
+    -fx-text-fill: #64748B;
+}
+
+/* Linea sotto i titoli */
+.separator:horizontal .line {
+    -fx-border-color: #E2E8F0 transparent;
+}
+
+/* ---------- Schede (TabPane) ---------- */
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #E2E8F0, #FFFFFF;
+}
+
+/* Scheda normale: solo testo grigio */
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: #7df8ee22;
+}
+
+/* Scheda selezionata: riga teal sotto il testo */
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #0F766E, #FFFFFF;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #1E293B;
+}
+
+/* Divisore tra tabella e pannello laterale */
+.split-pane {
+    -fx-background-color: #FFFFFF;
+}
+
+.split-pane > .split-pane-divider {
+    -fx-background-color: #E2E8F0;
+}
+
+/* ---------- Tabelle ---------- */
+.table-view {
+    -fx-table-cell-border-color: #EEF2F6;        /* linee tra le righe */
+}
+
+/* Intestazione delle colonne */
+.table-view .column-header-background {
+    -fx-background-color: #CBD5E1, #F8FAFC;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent #E2E8F0 transparent ;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #475569;
+    -fx-font-weight: bold;
+}
+
+
+/* Testo mostrato quando la tabella e' vuota */
+.table-view .placeholder .label {
+    -fx-text-fill: #64748B;
+}
+
+/* ---------- Pulsanti ---------- */
+/* Pulsanti normali: bianchi con bordo grigio */
+.button {
+    -fx-background-color: #CBD5E1, #FFFFFF;
+    -fx-text-fill: #1E293B;
+}
+
+.button:hover {
+    -fx-background-color: #E2E8F0, #E2E8F0;
+}
+
+.button:pressed {
+    -fx-background-color: #94A3B8, #E2E8F0;
+}
+
+/* Contorno quando il pulsante ha il focus da tastiera */
+.button:focused {
+    -fx-border-color: rgba(15, 118, 110, 0.5);
+}
+
+/* Pulsanti principali (Salva e Cerca): unico pulsante teal */
+#salvaButton,
+#cercaButton {
+    -fx-background-color: #0F766E;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-text-fill: #FFFFFF;
+}
+
+#salvaButton:hover,
+#cercaButton:hover {
+    -fx-background-color: #E2E8F0;
+}
+
+#salvaButton:pressed,
+#cercaButton:pressed {
+    -fx-background-color: #E2E8F0;
+}
+
+/* Elimina: rosso, per distinguerlo dagli altri */
+#eliminaButton {
+    -fx-background-color: #B91C1C, #FFFFFF;
+    -fx-text-fill: #B91C1C;
+}
+
+#eliminaButton:hover {
+    -fx-background-color: #B91C1C, #FEF2F2;
+}
+
+#eliminaButton:pressed {
+    -fx-background-color: #B91C1C, #FEE2E2;
+}
+
+/* ---------- Campi di testo, ComboBox e DatePicker ---------- */
+.text-input {
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.combo-box {
+    -fx-background-color: #CBD5E1, #FFFFFF;
+
+}
+
+.combo-box:hover {
+    -fx-background-color: #E2E8F0, #FFFFFF;
+}
+
+.combo-box:focused {
+    -fx-background-color: #E2E8F0, #FFFFFF;
+}
+
+.combo-box .arrow,
+.date-picker .arrow-button .arrow {
+    -fx-background-color: #64748B;
+}
+
+.date-picker {
+    -fx-background-color: #CBD5E1, #FFFFFF;
+}
+
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+/* ---------- CheckBox ---------- */
+.check-box:selected .box {
+    -fx-background-color: #0F766E;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
