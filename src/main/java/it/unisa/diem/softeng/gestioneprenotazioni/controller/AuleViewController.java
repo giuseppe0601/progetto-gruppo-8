@@ -26,9 +26,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
 /**
  * @brief Controller della scheda Aule.
  *
- * Mostra le aule in una tabella, permette di cercarle per nome, codice
- * o capienza minima, e gestisce il form laterale per inserire,
- * modificare ed eliminare un'aula. Dopo ogni modifica salva l'archivio.
+ * Mostra le aule in una tabella, permette di cercarle per nome, codice o
+ * capienza minima, e gestisce il form laterale per inserire, modificare ed
+ * eliminare un'aula. Dopo ogni modifica salva l'archivio.
  *
  * @author giuseppeguerriero
  */
@@ -75,34 +75,47 @@ public class AuleViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
-    /** Lista mostrata nella tabella. */
+    /**
+     * Lista mostrata nella tabella.
+     */
     private ObservableList<Aula> auleList;
 
-    /** Gestore delle operazioni sulle aule. */
+    /**
+     * Gestore delle operazioni sulle aule.
+     */
     private GestoreAule gestoreAule;
 
-    /** Archivio da salvare dopo ogni modifica. */
+    /**
+     * Archivio da salvare dopo ogni modifica.
+     */
     private Archivio archivio;
 
-    /** Oggetto che salva l'archivio su file. */
+    /**
+     * Oggetto che salva l'archivio su file.
+     */
     private PersistenzaArchivio persistenza;
 
-    /** Aula che si sta modificando. */
+    /**
+     * Aula che si sta modificando.
+     */
     private Aula aulaInModifica;
 
-    /** Vero mentre il form è aperto per inserire una nuova aula. */
+    /**
+     * Vero mentre il form è aperto per inserire una nuova aula.
+     */
     private BooleanProperty staInserendoProperty;
 
-    /** Vero mentre il form è aperto per modificare un'aula. */
+    /**
+     * Vero mentre il form è aperto per modificare un'aula.
+     */
     private BooleanProperty staModificandoProperty;
 
     /**
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
      *
-     * Collega le colonne agli attributi di Aula, imposta i binding che
-     * attivano e disattivano pulsanti e campi, e registra i listener
-     * della ricerca. Il gestore non è ancora disponibile: arriva con
-     * inizializza().
+     * Collega le colonne agli attributi di Aula, imposta i binding che attivano
+     * e disattivano pulsanti e campi, e registra i listener della ricerca. Il
+     * gestore non è ancora disponibile: arriva con inizializza().
      *
      * @param url non usato
      * @param rb non usato
@@ -196,11 +209,10 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Ricarica la tabella dal gestore.
      *
-     * Usa un criterio di ricerca alla volta, nell'ordine nome, codice,
-     * capienza minima. Se tutti i campi di ricerca sono vuoti mostra
-     * tutte le aule. Se la capienza non è un numero la tabella resta vuota.
+     * Usa un criterio di ricerca alla volta, nell'ordine nome, codice, capienza
+     * minima. Se tutti i campi di ricerca sono vuoti mostra tutte le aule. Se
+     * la capienza non è un numero la tabella resta vuota.
      */
-    
     public void aggiorna() {
 
         String nome = cercaNomeField.getText();
@@ -284,21 +296,21 @@ public class AuleViewController implements Initializable {
 
         Aula a = auleTable.getSelectionModel().getSelectedItem();
         int numPrenotazioniFuture = gestoreAule.contaPrenotazioniFuture(a);
-        
-        if(numPrenotazioniFuture > 0) {
-            
-            if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.")) {
-                return;
-            }
-            
-        } else {
-            
-            if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerrà eliminata anche la prenotazione ad essa associata")) {
-                return;
-            }
-        
+
+        String messaggio = "Eliminare l'aula " + a.getCodice() + "?";
+
+        //avvisa solo se ci sono prenotazioni future da cancellare
+        if (numPrenotazioniFuture == 1) {
+            messaggio += "\nVerrà eliminata anche 1 prenotazione futura.";
+        } else if (numPrenotazioniFuture > 1) {
+            messaggio += "\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.";
         }
-        
+
+        //il segretario ha annullato
+        if (!Avvisi.conferma(messaggio)) {
+            return;
+        }
+
         gestoreAule.elimina(a);
 
         saveArchivio();
@@ -310,8 +322,8 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Salva l'aula inserita o modificata nel form.
      *
-     * Converte piano e capienza in numeri e passa i dati al gestore.
-     * Se i dati non sono validi mostra un errore e lascia il form aperto.
+     * Converte piano e capienza in numeri e passa i dati al gestore. Se i dati
+     * non sono validi mostra un errore e lascia il form aperto.
      *
      * @param event evento del pulsante Salva
      */
