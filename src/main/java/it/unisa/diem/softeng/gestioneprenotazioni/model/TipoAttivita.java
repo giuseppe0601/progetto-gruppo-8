@@ -1,50 +1,54 @@
-package it.unisa.diem.softeng.gestioneprenotazioni.model;
-
 /**
- * @brief Enumerazione dei tipi di attività didattica prenotabili.
- *
- * Definisce l'insieme chiuso delle tipologie di attività previste dal sistema
- * (lezione, esame, seminario), associando a ciascuna l'etichetta testuale
- * da visualizzare nell'interfaccia utente.
+ * @file TipoAttivita.java
+ * @brief Enumerazione TipoAttivita del package model.
  *
  * @author Lorenzo Cerciello
  */
+package it.unisa.diem.softeng.gestioneprenotazioni.model;
+
+/**
+ * @brief Tipi di attività didattica per cui si può prenotare un'aula.
+ *
+ * I tipi sono tre: lezione, esame e seminario. Ognuno ha l'etichetta da
+ * mostrare nell'interfaccia.
+ */
 public enum TipoAttivita {
-    /** Attività didattica ordinaria (lezione frontale o di laboratorio). */
+    /** @brief Lezione frontale o di laboratorio. */
     LEZIONE("Lezione"),
-    
-    /** Prova d'esame o appello universitario. */
+
+    /** @brief Prova d'esame o appello universitario. */
     ESAME("Esame"),
-    
-    /** Seminario didattico o scientifico. */
+
+    /** @brief Seminario didattico o scientifico. */
     SEMINARIO("Seminario");
-    
-    /** Etichetta descrittiva del tipo di attività. */
+
+    /** @brief Etichetta da mostrare nell'interfaccia. */
     private final String tipoAttivita;
-    
+
     /**
-     * @brief Costruisce una costante dell'enumerazione con la relativa etichetta.
+     * @brief Associa alla costante la sua etichetta.
      *
-     * @param tipoAttivita descrizione testuale del tipo di attività
+     * @param[in] tipoAttivita l'etichetta, per esempio "Lezione"
      */
     private TipoAttivita(String tipoAttivita){
         this.tipoAttivita = tipoAttivita;
     }
 
     /**
-     * @brief Restituisce l'etichetta descrittiva del tipo di attività.
-     * @return il nome leggibile dell'attività
+     * @brief Restituisce l'etichetta del tipo di attività.
+     * @return il nome leggibile dell'attività, per esempio "Lezione"
      */
     public String getTipoAttivita() {
         return tipoAttivita;
     }
 
     /**
-     * @brief Restituisce la rappresentazione testuale del tipo di attività.
-     * @return l'etichetta leggibile dell'attività da mostrare nell'interfaccia
+     * @brief Restituisce l'etichetta, così le ComboBox mostrano "Lezione" e non
+     *        "LEZIONE".
+     * @return la stessa etichetta di #getTipoAttivita
      */
     @Override
     public String toString() {
         return  tipoAttivita;
-    }   
+    }
 }
