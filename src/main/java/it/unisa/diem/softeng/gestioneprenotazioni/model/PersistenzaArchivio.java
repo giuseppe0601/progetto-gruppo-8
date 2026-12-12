@@ -1,35 +1,40 @@
+/**
+ * @file PersistenzaArchivio.java
+ * @brief Interfaccia PersistenzaArchivio del package model.
+ *
+ * @author Lorenzo Cerciello
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException;
 
 /**
- * @brief Interfaccia per la persistenza dell'intero archivio.
+ * @brief Salvataggio e caricamento dell'intero archivio.
  *
- * Definisce le operazioni necessarie per caricare e salvare l'archivio
- * (docenti, aule e prenotazioni), disaccoppiando il package model dal
- * formato concreto di memorizzazione (per esempio file CSV).
- *
- * @author Lorenzo Cerciello
+ * Il model conosce solo questa interfaccia e non sa come sono salvati i dati:
+ * se ne occupa storage.ArchivioFile, con la serializzazione Java. Per cambiare
+ * formato basta scrivere un'altra classe che la implementi.
  */
 public interface PersistenzaArchivio {
-    
+
     /**
-     * @brief Carica l'archivio dalla sorgente dati persistente.
+     * @brief Carica l'archivio salvato.
      *
-     * Se la sorgente dati non esiste ancora (per esempio al primo avvio),
+     * Se non c'è ancora niente di salvato (per esempio al primo avvio)
      * restituisce un archivio vuoto.
      *
      * @return l'archivio caricato con docenti, aule e prenotazioni
-     * @throws PersistenzaException se si verifica un errore durante la lettura
-     *         o se i dati letti non sono validi
+     * @throws PersistenzaException se la lettura non riesce o i dati letti non
+     *         sono validi
      */
     public Archivio carica() throws PersistenzaException;
-    
+
     /**
-     * @brief Salva l'intero stato dell'archivio nella sorgente dati persistente.
+     * @brief Salva l'intero archivio.
      *
-     * @param a l'archivio da salvare
-     * @throws PersistenzaException se si verifica un errore durante la scrittura dei dati
+     * @param[in] a l'archivio da salvare
+     * @throws PersistenzaException se la scrittura non riesce
+     * @post Il salvataggio precedente è sostituito da a (vedi #carica per rileggerlo).
      */
     public void salva(Archivio a) throws PersistenzaException;
 }

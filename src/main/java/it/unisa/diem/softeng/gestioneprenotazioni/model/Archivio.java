@@ -1,3 +1,9 @@
+/**
+ * @file Archivio.java
+ * @brief Classe Archivio del package model.
+ *
+ * @author Lorenzo Cerciello
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import java.io.Serializable;
@@ -7,124 +13,139 @@ import java.util.List;
 
 
 /**
- * @brief Contenitore centrale dei dati persistenti dell'applicazione.
+ * @brief Contiene tutti i dati dell'applicazione: docenti, aule e prenotazioni.
  *
- * Racchiude le collezioni di docenti, aule e prenotazioni del sistema.
- * I metodi getter espongono copie delle liste per proteggere
- * l'integrità dello stato interno, mentre le operazioni di aggiunta e rimozione
- * hanno visibilità di package così da essere invocate esclusivamente dai gestori
- * del model. Implementa Serializable per consentire il salvataggio binario su file.
- * 
- * @author Lorenzo Cerciello
+ * I getter restituiscono una copia delle liste, così da fuori non si può
+ * cambiare l'archivio per sbaglio. I metodi che aggiungono e rimuovono non sono
+ * public: li possono chiamare solo le classi del package model, cioè i gestori.
+ * È Serializable perché ArchivioFile lo salva su file tutto intero.
+ *
+ * @invariant La lista dei docenti è ordinata per cognome, nome ed e-mail
+ *            (vedi Docente#compareTo).
+ * @invariant La lista delle prenotazioni è ordinata per data e ora di inizio
+ *            (vedi Prenotazione#compareTo).
  */
 public class Archivio  implements Serializable{
-   
-    /** Elenco dei docenti registrati nell'archivio. */
+
+    /** @brief Elenco dei docenti registrati nell'archivio. */
     private final List<Docente> docenti;
-    
-    /** Elenco delle aule registrate nell'archivio. */
+
+    /** @brief Elenco delle aule registrate nell'archivio. */
     private final List<Aula> aule;
-    
-    /** Elenco delle prenotazioni effettuate. */
+
+    /** @brief Elenco delle prenotazioni registrate nell'archivio. */
     private final List<Prenotazione> prenotazioni;
-    
+
     /**
      * @brief Crea un nuovo archivio vuoto.
-     *
-     * Inizializza le collezioni di docenti, aule e prenotazioni come liste vuote.
+     * @post L'archivio non contiene docenti, aule né prenotazioni.
      */
     public Archivio(){
         this.docenti = new ArrayList<>();
         this.aule = new ArrayList<>();
         this.prenotazioni = new ArrayList<>();
     }
-    
+
     /**
-     * @brief Restituisce la lista dei docenti presente in archivio.
-     * @return lista dei docenti in archivio
-     */  
+     * @brief Restituisce i docenti dell'archivio.
+     * @return una copia della lista dei docenti, ordinata; modificarla non
+     *         cambia l'archivio
+     */
     public List<Docente> getDocenti() {
         return new ArrayList<>(this.docenti);
     }
-    
+
     /**
-     * @brief Restituisce la lista delle aule presente in archivio.
-     * @return lista delle aule in archivio
+     * @brief Restituisce le aule dell'archivio.
+     * @return una copia della lista delle aule; modificarla non cambia l'archivio
      */
     public List<Aula> getAule() {
         return new ArrayList<>(this.aule);
     }
-    
+
     /**
-     * @brief Restituisce la lista delle prenotazioni presente in archivio.
-     * @return lista delle prenotazioni in archivio
+     * @brief Restituisce le prenotazioni dell'archivio.
+     * @return una copia della lista delle prenotazioni, ordinata; modificarla
+     *         non cambia l'archivio
      */
     public List<Prenotazione> getPrenotazioni() {
         return new ArrayList<>(this.prenotazioni);
     }
-    
+
     /**
      * @brief Aggiunge un docente e mantiene la lista ordinata.
-     * @param d il docente da aggiungere
-     * @post d è presente nella lista dei docenti, che resta ordinata
+     * @param[in] d il docente da aggiungere
+     * @pre Nell'archivio non c'è un docente con la stessa e-mail
+     *      (lo controlla GestoreDocenti).
+     * @post d è presente nella lista dei docenti, che resta ordinata.
     */
     void aggiungiDocente(Docente d) {
         this.docenti.add(d);
         riordinaDocenti();
     }
-    
-    
+
+
     /**
      * @brief Riordina la lista dei docenti per cognome, nome ed e-mail.
      *
-     * Va chiamato anche dopo la modifica di un docente, perché cambiando
-     * cognome o nome l'ordine può non essere più valido.
+     * Serve anche dopo aver modificato un docente: se cambiano cognome o nome,
+     * l'ordine può saltare.
+     *
+     * @post La lista dei docenti è ordinata.
     */
     void riordinaDocenti() {
         Collections.sort(this.docenti);
     }
-    
+
     /**
      * @brief Aggiunge un'aula all'archivio.
      *
-     * @param a l'aula da inserire
+     * @param[in] a l'aula da inserire
+     * @pre Nell'archivio non c'è un'aula con lo stesso codice
+     *      (lo controlla GestoreAule).
+     * @post a è presente nella lista delle aule.
      */
     void aggiungiAula(Aula a){
         this.aule.add(a);
     }
-    
+
     /**
      * @brief Aggiunge una prenotazione e mantiene la lista ordinata.
-     * @param p la prenotazione da aggiungere
-     * @post p è presente nella lista delle prenotazioni, che resta ordinata
+     * @param[in] p la prenotazione da aggiungere
+     * @pre p non è in conflitto con le prenotazioni presenti
+     *      (lo controlla GestorePrenotazioni).
+     * @post p è presente nella lista delle prenotazioni, che resta ordinata.
     */
     void aggiungiPrenotazione(Prenotazione p) {
         this.prenotazioni.add(p);
         Collections.sort(this.prenotazioni);
     }
-    
+
     /**
      * @brief Rimuove un docente dall'archivio.
      *
-     * @param d il docente da rimuovere
+     * @param[in] d il docente da rimuovere
+     * @post d non è più nella lista dei docenti.
      */
     void rimuoviDocente(Docente d){
         this.docenti.remove(d);
     }
-    
+
     /**
      * @brief Rimuove un'aula dall'archivio.
      *
-     * @param a l'aula da rimuovere
+     * @param[in] a l'aula da rimuovere
+     * @post a non è più nella lista delle aule.
      */
     void rimuoviAula(Aula a){
         this.aule.remove(a);
     }
-    
+
     /**
      * @brief Rimuove una prenotazione dall'archivio.
-     * 
-     * @param p la prenotazione da rimuovere
+     *
+     * @param[in] p la prenotazione da rimuovere
+     * @post p non è più nella lista delle prenotazioni.
      */
     void rimuoviPrenotazione(Prenotazione p){
         prenotazioni.remove(p);
