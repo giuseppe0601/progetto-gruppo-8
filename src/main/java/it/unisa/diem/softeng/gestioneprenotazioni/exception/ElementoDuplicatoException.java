@@ -1,3 +1,10 @@
+/**
+ * @file ElementoDuplicatoException.java
+ * @brief Eccezione ElementoDuplicatoException del package exception.
+ *
+ * @author Giuseppe Guerriero
+ * 
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
@@ -6,13 +13,13 @@ package it.unisa.diem.softeng.gestioneprenotazioni.exception;
  * Succede con un docente che ha un'e-mail già usata oppure con un'aula
  * che ha un codice già usato.
  *
- * @author giuseppeguerriero
+ * @see GestioneException
  */
 public class ElementoDuplicatoException extends GestioneException {
 
     /**
      * @brief Crea l'eccezione con un messaggio per l'utente.
-     * @param messaggio descrizione dell'errore
+     * @param[in] messaggio descrizione dell'errore, mostrata nell'avviso
      */
     public ElementoDuplicatoException(String messaggio) {
         super(messaggio);
