@@ -106,7 +106,7 @@
 }
 
 .button:hover {
-    -fx-background-color: #E2E8F0, #E2E8F0;
+    -fx-background-color: #E2E8F0, #E2E8F0;   /*grigio durante l'hover*/
 }
 
 .button:pressed {
