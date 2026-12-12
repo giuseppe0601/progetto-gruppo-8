@@ -1,3 +1,9 @@
+/**
+ * @file Docente.java
+ * @brief Classe Docente del package model.
+ *
+ * @author Lorenzo Cerciello
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
@@ -6,71 +12,74 @@ import java.io.Serializable;
 /**
  * @brief Rappresenta un docente del dipartimento universitario.
  *
- * Un docente è identificato dalla sua e-mail istituzionale, che è unica nell'archivio.
- * Oltre all'e-mail contiene il nome e il cognome.
+ * Un docente è identificato dalla sua e-mail istituzionale, che è unica nell'archivio
+ * (lo controlla GestoreDocenti). Oltre all'e-mail contiene il nome e il cognome.
  * I campi vuoti non vengono controllati qui, perché nell'interfaccia il
  * pulsante di conferma resta disattivato finché non sono tutti compilati.
  *
- * @author Lorenzo Cerciello
+ * @invariant L'e-mail rispetta il formato inizialeNome.cognome@unisa.it
+ *            (vedi #controllaEmail).
  */
 public class Docente implements Comparable<Docente>, Serializable {
-    /** Nome del docente. */
+    /** @brief Nome del docente. */
     private String nome;
-    /** Cognome del docente. */
+    /** @brief Cognome del docente. */
     private String cognome;
-    /** Email istituzionale univoca del docente(esempio m.rossi@unisa.it). */
+    /** @brief E-mail istituzionale univoca del docente (esempio m.rossi@unisa.it). */
     private String email;
-    
-    
+
+
     /**
      * @brief Crea un nuovo docente con i dati indicati.
      *
-     * Il costruttore usa aggiornaDati, così i controlli sui dati sono
-     * effettuati in un altro metodo.
+     * I controlli li fa #aggiornaDati, che il costruttore richiama: così sono
+     * scritti in un posto solo.
      *
-     * @param email   e-mail istituzionale del docente
-     * @param cognome cognome del docente
-     * @param nome    nome del docente
+     * @param[in] email   e-mail istituzionale del docente
+     * @param[in] cognome cognome del docente
+     * @param[in] nome    nome del docente
      * @throws DatiNonValidiException se il formato dell'e-mail non è valido
+     * @post Il docente ha i dati indicati.
      */
     public Docente(String email, String cognome, String nome) throws DatiNonValidiException{
             aggiornaDati(email, cognome, nome);
     }
-    
-    
+
+
     /**
      * @brief Restituisce il nome del docente.
-     * @return Il nome del docente.
+     * @return il nome del docente
      */
     public String getNome(){
         return this.nome;
     }
-    
-    
+
+
     /**
      * @brief Restituisce il cognome del docente.
-     * @return Il cognome del docente.
+     * @return il cognome del docente
      */
     public String getCognome(){
         return this.cognome;
     }
-    
-    
+
+
     /**
      * @brief Restituisce l'e-mail istituzionale del docente.
-     * @return L'indirizzo e-mail istituzionale del docente.
+     * @return l'indirizzo e-mail istituzionale del docente
      */
     public String getEmail(){
         return this.email;
     }
-    
-    
+
+
     /**
      * @brief Controlla che l'e-mail rispetti il formato istituzionale.
      *
-     * Verifica che l'indirizzo corrisponda al modello inizialeNome.cognome@unisa.it.
+     * Verifica che l'indirizzo corrisponda al modello inizialeNome.cognome@unisa.it,
+     * scritto in minuscolo; dopo il cognome sono ammesse delle cifre.
      *
-     * @param email indirizzo e-mail da controllare
+     * @param[in] email indirizzo e-mail da controllare
      * @throws DatiNonValidiException se il formato dell'e-mail non è valido
      */
     public void controllaEmail(String email) throws DatiNonValidiException{
@@ -78,18 +87,20 @@ public class Docente implements Comparable<Docente>, Serializable {
                 throw new DatiNonValidiException("Formato email non valido, deve rispettare il modello: inizialeNome.cognome@unisa.it");
             }
     }
-    
-    
+
+
     /**
      * @brief Aggiorna tutti i dati del docente.
      *
-     * Prima controlla che l'e-mail sia valida e solo dopo assegna i
-     * nuovi valori: se il controllo fallisce, il docente resta com'era.
+     * Prima controlla che l'e-mail sia valida (vedi #controllaEmail) e solo
+     * dopo assegna i nuovi valori.
      *
-     * @param email   nuova e-mail istituzionale del docente
-     * @param cognome nuovo cognome del docente
-     * @param nome    nuovo nome del docente
+     * @param[in] email   nuova e-mail istituzionale del docente
+     * @param[in] cognome nuovo cognome del docente
+     * @param[in] nome    nuovo nome del docente
      * @throws DatiNonValidiException se il formato dell'e-mail non è valido
+     * @post Se non viene lanciata l'eccezione il docente ha i nuovi dati,
+     *       altrimenti resta com'era.
      */
     void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
         controllaEmail(email);
@@ -97,16 +108,15 @@ public class Docente implements Comparable<Docente>, Serializable {
         this.nome = nome;
         this.cognome = cognome;
     }
-    
-    
+
+
     /**
-     * @brief Confronta due docenti per ordinamento alfabetico.
+     * @brief Confronta due docenti in ordine alfabetico.
      *
-     * L'ordinamento avviene prima per cognome, poi per nome e infine per
-     * e-mail istituzionale in caso di omonimia, ignorando in tutti i casi
-     * la distinzione tra maiuscole e minuscole.
+     * Guarda prima il cognome, poi il nome e, tra omonimi, l'e-mail.
+     * Maiuscole e minuscole non contano.
      *
-     * @param d il docente da confrontare
+     * @param[in] d il docente da confrontare
      * @return un valore negativo, zero o positivo se questo docente precede,
      *         è uguale o segue d nell'ordine alfabetico
      */
@@ -121,16 +131,16 @@ public class Docente implements Comparable<Docente>, Serializable {
             return comparazione;
         }
         return this.email.compareToIgnoreCase(d.email);
-    }   
-    
-    
+    }
+
+
     /**
      * @brief Due docenti sono uguali se hanno la stessa e-mail.
      *
      * Il confronto non distingue tra maiuscole e minuscole.
      *
-     * @param obj l'oggetto da confrontare
-     * @return true se obj è un Docente con la stessa e-mail
+     * @param[in] o l'oggetto da confrontare
+     * @return true se o è un Docente con la stessa e-mail
      */
     @Override
     public boolean equals(Object o) {
@@ -143,24 +153,22 @@ public class Docente implements Comparable<Docente>, Serializable {
         Docente d= (Docente) o;
         return this.email.equalsIgnoreCase(d.email);
     }
-    
-    
+
+
     /**
-     * @brief Restituisce il codice hash del docente calcolato sull'e-mail.
+     * @brief Restituisce un codice hash coerente con #equals.
      * @return il codice hash dell'e-mail in minuscolo
      */
     @Override
     public int hashCode() {
         return this.email.toLowerCase().hashCode();
     }
-    
-    
+
+
     /**
-     * @brief Restituisce la rappresentazione testuale del docente.
+     * @brief Restituisce nome e cognome, per i menu a tendina e i messaggi.
      *
-     * Formatta nome e cognome del docente in una stringa leggibile
-     *
-     * @return una stringa contenente il nome e il cognome del docente
+     * @return il testo "nome cognome", per esempio "Mario Rossi"
      */
     @Override
     public String toString(){

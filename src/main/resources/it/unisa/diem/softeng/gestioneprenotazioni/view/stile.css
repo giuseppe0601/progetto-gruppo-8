@@ -1,7 +1,7 @@
 /* ---------- Colori e font di base ---------- */
 .root {
 
-    -fx-background: #a91d1d;              /* sfondo delle finestre */
+    -fx-background: #FFFFFF;              /* sfondo delle finestre */
     -fx-accent: #0F766E;                  /* accento (teal dell'SRS) */
     -fx-focus-color: #0F766E;             /* bordo del campo selezionato */
     -fx-faint-focus-color: rgba(15, 118, 110, 0.15);
@@ -92,7 +92,6 @@
     -fx-font-weight: bold;
 }
 
-
 /* Testo mostrato quando la tabella e' vuota */
 .table-view .placeholder .label {
     -fx-text-fill: #64748B;
@@ -106,7 +105,7 @@
 }
 
 .button:hover {
-    -fx-background-color: #E2E8F0, #E2E8F0;   /*grigio durante l'hover*/
+    -fx-background-color: #E2E8F0, #E2E8F0;   /* grigio durante l'hover */
 }
 
 .button:pressed {
@@ -118,23 +117,45 @@
     -fx-border-color: rgba(15, 118, 110, 0.5);
 }
 
-/* Pulsanti principali (Salva e Cerca): unico pulsante teal */
+/* Pulsanti principali teal: Salva/Conferma, Cerca e i tre "Nuovo" */
 #salvaButton,
-#cercaButton {
+#cercaButton,
+#nuovoDocenteButton,
+#nuovaAulaButton,
+#nuovaPrenotazioneButton {
     -fx-background-color: #0F766E;
     -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-text-fill: #FFFFFF;
 }
 
+/* Hover: teal piu' scuro, il testo bianco resta leggibile */
 #salvaButton:hover,
-#cercaButton:hover {
-    -fx-background-color: #E2E8F0;
+#cercaButton:hover,
+#nuovoDocenteButton:hover,
+#nuovaAulaButton:hover,
+#nuovaPrenotazioneButton:hover {
+    -fx-background-color: #115E59;
 }
 
 #salvaButton:pressed,
-#cercaButton:pressed {
-    -fx-background-color: #E2E8F0;
+#cercaButton:pressed,
+#nuovoDocenteButton:pressed,
+#nuovaAulaButton:pressed,
+#nuovaPrenotazioneButton:pressed {
+    -fx-background-color: #134E4A;
+}
+
+/* Disattivati: grigi invece che teal sbiadito */
+#salvaButton:disabled,
+#cercaButton:disabled,
+#nuovoDocenteButton:disabled,
+#nuovaAulaButton:disabled,
+#nuovaPrenotazioneButton:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #CBD5E1, #F1F5F9;
+    -fx-background-insets: 0, 1;
+    -fx-text-fill: #94A3B8;
 }
 
 /* Elimina: rosso, per distinguerlo dagli altri */
@@ -158,7 +179,6 @@
 
 .combo-box {
     -fx-background-color: #CBD5E1, #FFFFFF;
-
 }
 
 .combo-box:hover {

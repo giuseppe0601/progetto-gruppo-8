@@ -1,3 +1,9 @@
+/**
+ * @file PrenotazioniViewController.java
+ * @brief Classe PrenotazioniViewController del package controller.
+ *
+ * @author Esposito Salvatore, Giuseppe Guerriero
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.GestioneException;
@@ -35,9 +41,13 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
- * FXML Controller class
+ * @brief Controller della scheda Prenotazioni (vista PrenotazioniView.fxml).
  *
- * @author salvatore, giuseppeguerriero
+ * Mostra le prenotazioni in una tabella che si può filtrare per aula e per
+ * docente. Da qui si cercano le aule libere in un giorno e in una fascia
+ * oraria, e con il form si inserisce una prenotazione singola o settimanale.
+ * Il lavoro sui dati lo fa GestorePrenotazioni; dopo ogni modifica la scheda
+ * salva l'archivio.
  */
 public class PrenotazioniViewController implements Initializable {
 
@@ -109,17 +119,29 @@ public class PrenotazioniViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
-    // lista mostrata nella tabella
+    /** @brief Lista mostrata nella tabella. */
     private ObservableList<Prenotazione> prenotazioniList;
 
-    // oggetti del model
+    /** @brief Gestore delle operazioni sulle prenotazioni. */
     private GestorePrenotazioni gestorePrenotazioni;
+    /** @brief Archivio da salvare dopo ogni modifica; da qui si leggono anche aule e docenti. */
     private Archivio archivio;
+    /** @brief Oggetto che salva l'archivio su file. */
     private PersistenzaArchivio persistenza;
 
-    // vero mentre si sta inserendo una nuova prenotazione
+    /** @brief Vero mentre il form è aperto per inserire una nuova prenotazione. */
     private BooleanProperty staInserendoProperty;
 
+    /**
+     * @brief Prepara la scheda dopo il caricamento dell'FXML.
+     *
+     * Collega le colonne agli attributi di Prenotazione, imposta i binding che
+     * attivano e disattivano pulsanti e campi, e registra i listener dei filtri e
+     * della lista delle aule libere. Il gestore qui non c'è ancora: arriva dopo, con #inizializza.
+     *
+     * @param[in] url non usato
+     * @param[in] rb non usato
+     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
@@ -212,7 +234,16 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
-    // Riceve gli oggetti del model da MainViewController
+    /**
+     * @brief Riceve gli oggetti del model e riempie tabella e menu a tendina.
+     *
+     * Viene chiamato da MainViewController dopo il caricamento della scheda.
+     *
+     * @param[in] gestorePrenotazioni gestore delle prenotazioni
+     * @param[in] archivio archivio da salvare dopo ogni modifica
+     * @param[in] persistenza oggetto che salva l'archivio su file
+     * @pre Va chiamato una volta, subito dopo il caricamento della vista.
+     */
     public void inizializza(GestorePrenotazioni gestorePrenotazioni, Archivio archivio, PersistenzaArchivio persistenza) {
 
         this.gestorePrenotazioni = gestorePrenotazioni;
@@ -223,7 +254,15 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
-    // Ricarica la tabella applicando i filtri scelti
+    /**
+     * @brief Ricarica i menu a tendina di aule e docenti e la tabella,
+     *        applicando i filtri scelti.
+     *
+     * MainViewController lo chiama anche ogni volta che si apre la scheda, così
+     * compaiono le aule e i docenti appena inseriti nelle altre schede.
+     *
+     * @see GestorePrenotazioni#filtra
+     */
     public void aggiorna() {
 
         cercaAulaCBox.getItems().setAll(archivio.getAule());
@@ -234,6 +273,11 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Toglie i filtri per aula e docente e mostra tutte le prenotazioni.
+     *
+     * @param[in] event evento del pulsante Rimuovi filtri
+     */
     @FXML
     private void rimuoviFiltri(ActionEvent event) {
 
@@ -245,6 +289,11 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Apre il form vuoto per inserire una nuova prenotazione.
+     *
+     * @param[in] event evento del pulsante Nuova prenotazione
+     */
     @FXML
     private void nuovaPrenotazione(ActionEvent event) {
 
@@ -257,6 +306,16 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Elimina la prenotazione selezionata dopo la conferma dell'utente.
+     *
+     * Se la prenotazione è singola chiede una conferma. Se fa parte di una serie
+     * chiede se eliminare solo questa occorrenza o anche le successive
+     * (vedi Avvisi#sceltaSerie e GestorePrenotazioni#eliminaSerieDa).
+     *
+     * @param[in] event evento del pulsante Elimina
+     * @pre Una prenotazione è selezionata nella tabella.
+     */
     @FXML
     private void eliminaPrenotazione(ActionEvent event) {
 
@@ -297,6 +356,15 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Cerca le aule libere nella data e nella fascia oraria indicate.
+     *
+     * Legge gli orari (formato hh:mm) e mette il risultato nella lista delle
+     * aule libere. Se un orario è scritto male mostra un errore.
+     *
+     * @param[in] event evento del pulsante Cerca
+     * @see GestorePrenotazioni#cercaAuleLibere
+     */
     @FXML
     private void cercaAuleLibere(ActionEvent event) {
 
@@ -327,6 +395,17 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Salva la prenotazione scritta nel form.
+     *
+     * Legge gli orari (formato hh:mm, per esempio 09:00). Se la casella
+     * Ricorrente è spuntata inserisce una serie settimanale fino alla data di
+     * termine, altrimenti una prenotazione singola. Se qualcosa non va mostra
+     * un avviso e i campi restano compilati.
+     *
+     * @param[in] event evento del pulsante Salva
+     * @post Se l'inserimento riesce, l'archivio è salvato e il form è chiuso.
+     */
     @FXML
     private void salvaPrenotazione(ActionEvent event) {
 
@@ -367,6 +446,11 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Chiude il form senza salvare.
+     *
+     * @param[in] event evento del pulsante Annulla
+     */
     @FXML
     private void annullaPrenotazione(ActionEvent event) {
 
@@ -374,6 +458,11 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Salva l'archivio su file.
+     *
+     * Se il salvataggio non riesce mostra un messaggio di errore.
+     */
     private void salvaArchivio() {
 
         try {
@@ -384,6 +473,9 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Chiude il form e svuota i campi.
+     */
     private void chiudiInserimento() {
 
         staInserendoProperty.set(false);
@@ -392,6 +484,9 @@ public class PrenotazioniViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Svuota i campi del form.
+     */
     private void svuotaCampi() {
 
         dataPicker.setValue(null);

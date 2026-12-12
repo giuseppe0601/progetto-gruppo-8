@@ -173,7 +173,7 @@ public class DocentiViewController implements Initializable {
 
         staModificandoProperty.set(false);
 
-        testoLateraleLbl.setText("Inserimento nuovo docente aula");
+        testoLateraleLbl.setText("Inserimento nuovo docente");
 
     }
 
@@ -210,27 +210,28 @@ public class DocentiViewController implements Initializable {
     private void eliminaDocente(ActionEvent event) {
 
         Docente d = docentiTable.getSelectionModel().getSelectedItem();
+
         int numPrenotazioniFuture = gestoreDocenti.contaPrenotazioniFuture(d);
 
-        if (numPrenotazioniFuture > 0) {
+        String messaggio = "Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?";
 
-            if (!Avvisi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.")) {
-                return;
-
-            } else {
-
-                if (!Avvisi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?\nVerrà eliminata anche la prenotazione ad esso associata")) {
-                    return;
-                }
-
-            }
-
-            gestoreDocenti.elimina(d);
-
-            saveArchivio();
-
-            aggiorna();
+        //avvisa solo se ci sono prenotazioni future da cancellare
+        if (numPrenotazioniFuture == 1) {
+            messaggio += "\nVerrà eliminata anche 1 prenotazione futura.";
+        } else if (numPrenotazioniFuture > 1) {
+            messaggio += "\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.";
         }
+
+        //il segretario ha annullato
+        if (!Avvisi.conferma(messaggio)) {
+            return;
+        }
+
+        gestoreDocenti.elimina(d);
+
+        saveArchivio();
+
+        aggiorna();
     }
 
     public void inizializza(GestoreDocenti gestoreDocenti, Archivio archivio, PersistenzaArchivio persistenza) {

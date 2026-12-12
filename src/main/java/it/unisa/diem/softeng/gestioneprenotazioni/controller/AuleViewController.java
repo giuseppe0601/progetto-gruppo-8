@@ -1,3 +1,11 @@
+/**
+ * @file AuleViewController.java
+ * @brief Classe AuleViewController del package controller.
+ *
+ * @author Giuseppe Guerriero
+ *
+ * 
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.GestioneException;
@@ -24,13 +32,12 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
- * @brief Controller della scheda Aule.
+ * @brief Controller della scheda Aule (vista AuleView.fxml).
  *
- * Mostra le aule in una tabella, permette di cercarle per nome, codice
- * o capienza minima, e gestisce il form laterale per inserire,
- * modificare ed eliminare un'aula. Dopo ogni modifica salva l'archivio.
- *
- * @author giuseppeguerriero
+ * Mostra le aule in una tabella, permette di cercarle per nome, codice o
+ * capienza minima, e gestisce il form laterale per inserire, modificare ed
+ * eliminare un'aula. Il lavoro sui dati lo fa GestoreAule; dopo ogni modifica
+ * la scheda salva l'archivio.
  */
 public class AuleViewController implements Initializable {
 
@@ -75,37 +82,50 @@ public class AuleViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
-    /** Lista mostrata nella tabella. */
+    /**
+     * @brief Lista mostrata nella tabella.
+     */
     private ObservableList<Aula> auleList;
 
-    /** Gestore delle operazioni sulle aule. */
+    /**
+     * @brief Gestore delle operazioni sulle aule.
+     */
     private GestoreAule gestoreAule;
 
-    /** Archivio da salvare dopo ogni modifica. */
+    /**
+     * @brief Archivio da salvare dopo ogni modifica.
+     */
     private Archivio archivio;
 
-    /** Oggetto che salva l'archivio su file. */
+    /**
+     * @brief Oggetto che salva l'archivio su file.
+     */
     private PersistenzaArchivio persistenza;
 
-    /** Aula che si sta modificando. */
+    /**
+     * @brief Aula che si sta modificando, null se il form non è in modifica.
+     */
     private Aula aulaInModifica;
 
-    /** Vero mentre il form è aperto per inserire una nuova aula. */
+    /**
+     * @brief Vero mentre il form è aperto per inserire una nuova aula.
+     */
     private BooleanProperty staInserendoProperty;
 
-    /** Vero mentre il form è aperto per modificare un'aula. */
+    /**
+     * @brief Vero mentre il form è aperto per modificare un'aula.
+     */
     private BooleanProperty staModificandoProperty;
 
     /**
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
      *
-     * Collega le colonne agli attributi di Aula, imposta i binding che
-     * attivano e disattivano pulsanti e campi, e registra i listener
-     * della ricerca. Il gestore non è ancora disponibile: arriva con
-     * inizializza().
+     * Collega le colonne agli attributi di Aula, imposta i binding che attivano
+     * e disattivano pulsanti e campi, e registra i listener della ricerca.
+     * Il gestore qui non c'è ancora: arriva dopo, con #inizializza.
      *
-     * @param url non usato
-     * @param rb non usato
+     * @param[in] url non usato
+     * @param[in] rb non usato
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -179,9 +199,10 @@ public class AuleViewController implements Initializable {
      *
      * Viene chiamato da MainViewController dopo il caricamento della scheda.
      *
-     * @param gestoreAule gestore delle aule
-     * @param archivio archivio da salvare dopo ogni modifica
-     * @param persistenza oggetto che salva l'archivio su file
+     * @param[in] gestoreAule gestore delle aule
+     * @param[in] archivio archivio da salvare dopo ogni modifica
+     * @param[in] persistenza oggetto che salva l'archivio su file
+     * @pre Va chiamato una volta, subito dopo il caricamento della vista.
      */
     public void inizializza(GestoreAule gestoreAule, Archivio archivio, PersistenzaArchivio persistenza) {
 
@@ -196,11 +217,10 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Ricarica la tabella dal gestore.
      *
-     * Usa un criterio di ricerca alla volta, nell'ordine nome, codice,
-     * capienza minima. Se tutti i campi di ricerca sono vuoti mostra
-     * tutte le aule. Se la capienza non è un numero la tabella resta vuota.
+     * Usa un criterio di ricerca alla volta, nell'ordine nome, codice, capienza
+     * minima. Se tutti i campi di ricerca sono vuoti mostra tutte le aule. Se
+     * la capienza non è un numero la tabella resta vuota.
      */
-    
     public void aggiorna() {
 
         String nome = cercaNomeField.getText();
@@ -237,7 +257,7 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Apre il form vuoto per inserire una nuova aula.
      *
-     * @param event evento del pulsante Nuova aula
+     * @param[in] event evento del pulsante Nuova aula
      */
     @FXML
     private void nuovaAula(ActionEvent event) {
@@ -257,7 +277,8 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Apre il form con i dati dell'aula selezionata.
      *
-     * @param event evento del pulsante Modifica
+     * @param[in] event evento del pulsante Modifica
+     * @pre Un'aula è selezionata nella tabella.
      */
     @FXML
     private void modificaAula(ActionEvent event) {
@@ -275,30 +296,33 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Elimina l'aula selezionata dopo la conferma dell'utente.
      *
-     * Insieme all'aula vengono eliminate le sue prenotazioni future.
+     * Insieme all'aula vengono eliminate le sue prenotazioni future: il
+     * messaggio di conferma dice quante sono
+     * (vedi GestoreAule#contaPrenotazioniFuture).
      *
-     * @param event evento del pulsante Elimina
+     * @param[in] event evento del pulsante Elimina
+     * @pre Un'aula è selezionata nella tabella.
      */
     @FXML
     private void eliminaAula(ActionEvent event) {
 
         Aula a = auleTable.getSelectionModel().getSelectedItem();
         int numPrenotazioniFuture = gestoreAule.contaPrenotazioniFuture(a);
-        
-        if(numPrenotazioniFuture > 0) {
-            
-            if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.")) {
-                return;
-            }
-            
-        } else {
-            
-            if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerrà eliminata anche la prenotazione ad essa associata")) {
-                return;
-            }
-        
+
+        String messaggio = "Eliminare l'aula " + a.getCodice() + "?";
+
+        //avvisa solo se ci sono prenotazioni future da cancellare
+        if (numPrenotazioniFuture == 1) {
+            messaggio += "\nVerrà eliminata anche 1 prenotazione futura.";
+        } else if (numPrenotazioniFuture > 1) {
+            messaggio += "\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.";
         }
-        
+
+        //il segretario ha annullato
+        if (!Avvisi.conferma(messaggio)) {
+            return;
+        }
+
         gestoreAule.elimina(a);
 
         saveArchivio();
@@ -310,10 +334,11 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Salva l'aula inserita o modificata nel form.
      *
-     * Converte piano e capienza in numeri e passa i dati al gestore.
-     * Se i dati non sono validi mostra un errore e lascia il form aperto.
+     * Converte piano e capienza in numeri e passa i dati al gestore. Se i dati
+     * non sono validi mostra un errore e lascia il form aperto.
      *
-     * @param event evento del pulsante Salva
+     * @param[in] event evento del pulsante Salva
+     * @post Se l'operazione riesce, l'archivio è salvato e il form è chiuso.
      */
     @FXML
     private void salvaAula(ActionEvent event) {
@@ -360,7 +385,7 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Chiude il form senza salvare.
      *
-     * @param event evento del pulsante Annulla
+     * @param[in] event evento del pulsante Annulla
      */
     @FXML
     private void annullaAula(ActionEvent event) {
@@ -404,7 +429,7 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Copia nei campi del form i dati di un'aula.
      *
-     * @param a aula da mostrare nel form
+     * @param[in] a aula da mostrare nel form
      */
     private void riempiCampi(Aula a) {
 

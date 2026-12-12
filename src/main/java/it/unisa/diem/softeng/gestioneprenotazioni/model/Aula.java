@@ -1,3 +1,9 @@
+/**
+ * @file Aula.java
+ * @brief Classe Aula del package model.
+ *
+ * @author Giuseppe Guerriero
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
@@ -6,52 +12,54 @@ import java.io.Serializable;
 /**
  * @brief Rappresenta un'aula dell'università che può essere prenotata.
  *
- * Un'aula è identificata dal suo codice, che è unico nell'archivio. Oltre al
- * codice contiene il nome, l'edificio, il piano e la capienza. I campi vuoti
- * non vengono controllati qui, perché nell'interfaccia il pulsante di conferma
- * resta disattivato finché non sono tutti compilati.
+ * Un'aula è identificata dal suo codice, che è unico nell'archivio. 
+ * Oltre al codice contiene il nome, l'edificio, il
+ * piano e la capienza. I campi vuoti non vengono controllati qui, perché
+ * nell'interfaccia il pulsante di conferma resta disattivato finché non sono
+ * tutti compilati.
  *
- * @author giuseppeguerriero
+ * @invariant La capienza è sempre maggiore di zero.
  */
 public class Aula implements Serializable {
 
     /**
-     * Codice univoco dell'aula (per esempio "P1").
+     * @brief Codice univoco dell'aula.
      */
     private String codice;
 
     /**
-     * Nome descrittivo dell'aula.
+     * @brief Nome dell'aula.
      */
     private String nome;
 
     /**
-     * Edificio in cui si trova l'aula.
+     * @brief Edificio in cui si trova l'aula.
      */
     private String edificio;
 
     /**
-     * Piano dell'edificio in cui si trova l'aula.
+     * @brief Piano dell'edificio in cui si trova l'aula.
      */
     private int piano;
 
     /**
-     * Numero massimo di posti dell'aula, sempre maggiore di zero.
+     * @brief Numero massimo di posti dell'aula, sempre maggiore di zero.
      */
     private int capienza;
 
     /**
      * @brief Crea una nuova aula con i dati indicati.
      *
-     * Il costruttore usa aggiornaDati, così i controlli sui dati sono
-     * effettuati in un altro metodo.
+     * I controlli li fa #aggiornaDati, che il costruttore richiama: così sono
+     * scritti in un posto solo.
      *
-     * @param codice codice univoco dell'aula
-     * @param nome nome dell'aula
-     * @param edificio edificio in cui si trova l'aula
-     * @param piano piano in cui si trova l'aula
-     * @param capienza numero di posti, deve essere maggiore di zero
+     * @param[in] codice codice univoco dell'aula
+     * @param[in] nome nome dell'aula
+     * @param[in] edificio edificio in cui si trova l'aula
+     * @param[in] piano piano in cui si trova l'aula
+     * @param[in] capienza numero di posti, deve essere maggiore di zero
      * @throws DatiNonValidiException se la capienza è minore o uguale a zero
+     * @post L'aula ha i dati indicati.
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza) throws DatiNonValidiException {
         aggiornaDati(codice, nome, edificio, piano, capienza);
@@ -91,7 +99,7 @@ public class Aula implements Serializable {
 
     /**
      * @brief Restituisce la capienza dell'aula.
-     * @return il numero di posti dell'aula
+     * @return il numero di posti dell'aula, maggiore di zero
      */
     public int getCapienza() {
         return capienza;
@@ -100,16 +108,17 @@ public class Aula implements Serializable {
     /**
      * @brief Aggiorna tutti i dati dell'aula.
      *
-     * Prima controlla che la capienza sia valida e solo dopo assegna i nuovi
-     * valori: se il controllo fallisce, l'aula resta com'era. Il metodo è final
-     * perché viene chiamato dal costruttore.
+     * Prima controlla la capienza, poi assegna i valori. È final perché lo
+     * chiama il costruttore.
      *
-     * @param codice nuovo codice dell'aula
-     * @param nome nuovo nome dell'aula
-     * @param edificio nuovo edificio
-     * @param piano nuovo piano
-     * @param capienza nuova capienza, deve essere maggiore di zero
+     * @param[in] codice nuovo codice dell'aula
+     * @param[in] nome nuovo nome dell'aula
+     * @param[in] edificio nuovo edificio
+     * @param[in] piano nuovo piano
+     * @param[in] capienza nuova capienza, deve essere maggiore di zero
      * @throws DatiNonValidiException se la capienza è minore o uguale a zero
+     * @post Se non viene lanciata l'eccezione l'aula ha i nuovi dati,
+     *       altrimenti resta com'era.
      */
     final void aggiornaDati(String codice, String nome, String edificio, int piano, int capienza)
             throws DatiNonValidiException {
@@ -129,7 +138,7 @@ public class Aula implements Serializable {
      *
      * Il confronto non distingue tra maiuscole e minuscole.
      *
-     * @param obj l'oggetto da confrontare
+     * @param[in] obj l'oggetto da confrontare
      * @return true se obj è un'Aula con lo stesso codice
      */
     @Override
@@ -149,7 +158,7 @@ public class Aula implements Serializable {
     }
 
     /**
-     * @brief Restituisce un codice hash coerente con equals.
+     * @brief Restituisce un codice hash coerente con #equals.
      * @return l'hash del codice in minuscolo
      */
     @Override
@@ -159,6 +168,10 @@ public class Aula implements Serializable {
 
     }
 
+    /**
+     * @brief Restituisce l'aula in forma leggibile, per tabelle e menu a tendina.
+     * @return il testo "codice - nome"
+     */
     @Override
     public String toString() {
         return this.codice + " - " + this.nome;

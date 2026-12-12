@@ -1,3 +1,10 @@
+/**
+ * @file DatiNonValidiException.java
+ * @brief Eccezione DatiNonValidiException del package exception.
+ *
+ * @author Giuseppe Guerriero
+ * 
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 
 /**
@@ -6,13 +13,13 @@ package it.unisa.diem.softeng.gestioneprenotazioni.exception;
  * Per esempio un'e-mail scritta male, una capienza non positiva oppure
  * un'ora di fine che non viene dopo l'ora di inizio.
  *
- * @author giuseppeguerriero
+ * @see GestioneException
  */
 public class DatiNonValidiException extends GestioneException {
 
     /**
      * @brief Crea l'eccezione con un messaggio per l'utente.
-     * @param messaggio descrizione dell'errore
+     * @param[in] messaggio descrizione dell'errore, mostrata nell'avviso
      */
     public DatiNonValidiException(String messaggio) {
         super(messaggio);

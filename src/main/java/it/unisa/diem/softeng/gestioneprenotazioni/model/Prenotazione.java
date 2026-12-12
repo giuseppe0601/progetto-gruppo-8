@@ -1,3 +1,9 @@
+/**
+ * @file Prenotazione.java
+ * @brief Classe Prenotazione del package model.
+ *
+ * @author Giuseppe Guerriero
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
@@ -11,79 +17,82 @@ import java.time.LocalTime;
  *
  * Una prenotazione collega un'aula, un docente responsabile e un tipo di
  * attività a un giorno e a una fascia oraria. Se fa parte di una serie
- * ricorrente, ha un idSerie diverso da NESSUNA_SERIE e una data di termine. Una
- * volta creata non si modifica.
+ * ricorrente, ha un idSerie diverso da #NESSUNA_SERIE e una data di termine.
+ * Una volta creata non si modifica.
  *
- * @author giuseppeguerriero
+ * @invariant L'ora di fine è successiva all'ora di inizio.
+ * @invariant Se la prenotazione è ricorrente (vedi #isRicorrente), la data di
+ *            termine non è precedente alla data; altrimenti la data di
+ *            termine è null.
  */
 public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
     /**
-     * Se una prenotazione non è ricorrente, uso NESSUNA_SERIE per rendere
-     * chiara l'assenza di ricorrenza.
+     * @brief Valore di idSerie per una prenotazione singola, non ricorrente.
      */
     public static final int NESSUNA_SERIE = 0;
 
     /**
-     * Aula prenotata
+     * @brief Aula prenotata.
      */
     private final Aula aula;
 
     /**
-     * Docente responsabile della prenotazione
+     * @brief Docente responsabile della prenotazione.
      */
     private final Docente docente;
 
     /**
-     * Tipo di attività svolta nell'aula.
+     * @brief Tipo di attività svolta nell'aula.
      */
     private final TipoAttivita tipo;
 
     /**
-     * Nome dell'attività.
+     * @brief Nome dell'attività.
      */
     private final String denominazione;
 
     /**
-     * Giorno della prenotazione.
+     * @brief Giorno della prenotazione.
      */
     private final LocalDate data;
 
     /**
-     * Ora di inizio dell'attività.
+     * @brief Ora di inizio dell'attività.
      */
     private final LocalTime oraInizio;
 
     /**
-     * Ora di fine dell'attività
+     * @brief Ora di fine dell'attività.
      */
     private final LocalTime oraFine;
 
     /**
-     * Identificativo della serie, NESSUNA_SERIE se la prenotazione è singola.
+     * @brief Identificativo della serie, #NESSUNA_SERIE se la prenotazione è singola.
      */
     private final int idSerie;
 
     /**
-     * Ultimo giorno della serie, null se la prenotazione è singola.
+     * @brief Ultimo giorno della serie, null se la prenotazione è singola.
      */
     private final LocalDate dataTermine;
 
     /**
      * @brief Crea una prenotazione singola, non ricorrente.
      *
-     * Richiama il secondo costruttore, così i controlli sono scritti una volta
-     * sola.
+     * Richiama il secondo costruttore con idSerie uguale a #NESSUNA_SERIE,
+     * così i controlli sono scritti una volta sola.
      *
-     * @param aula aula prenotata
-     * @param docente docente responsabile
-     * @param tipo tipo di attività
-     * @param denominazione nome dell'attività
-     * @param data giorno della prenotazione
-     * @param oraInizio ora di inizio
-     * @param oraFine ora di fine
+     * @param[in] aula aula prenotata
+     * @param[in] docente docente responsabile
+     * @param[in] tipo tipo di attività
+     * @param[in] denominazione nome dell'attività
+     * @param[in] data giorno della prenotazione
+     * @param[in] oraInizio ora di inizio
+     * @param[in] oraFine ora di fine, successiva a oraInizio
      * @throws DatiNonValidiException se l'ora di fine non è dopo l'ora di
      * inizio
+     * @post La prenotazione non è ricorrente (vedi #isRicorrente).
      */
     public Prenotazione(Aula aula, Docente docente, TipoAttivita tipo, String denominazione,
             LocalDate data, LocalTime oraInizio, LocalTime oraFine)
@@ -95,17 +104,19 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     /**
      * @brief Crea una prenotazione che può far parte di una serie ricorrente.
      *
-     * @param aula aula prenotata
-     * @param docente docente responsabile
-     * @param tipo tipo di attività
-     * @param denominazione nome dell'attività
-     * @param data giorno della prenotazione
-     * @param oraInizio ora di inizio
-     * @param oraFine ora di fine
-     * @param idSerie identificativo della serie, NESSUNA_SERIE se è singola
-     * @param dataTermine ultimo giorno della serie, ignorata se è singola
+     * @param[in] aula aula prenotata
+     * @param[in] docente docente responsabile
+     * @param[in] tipo tipo di attività
+     * @param[in] denominazione nome dell'attività
+     * @param[in] data giorno della prenotazione
+     * @param[in] oraInizio ora di inizio
+     * @param[in] oraFine ora di fine, successiva a oraInizio
+     * @param[in] idSerie identificativo della serie, #NESSUNA_SERIE se è singola
+     * @param[in] dataTermine ultimo giorno della serie, ignorata se è singola
      * @throws DatiNonValidiException se l'ora di fine non è dopo l'ora di
      * inizio, oppure se la data di termine è prima della data di inizio
+     * @pre Se idSerie è diverso da #NESSUNA_SERIE, dataTermine non è null.
+     * @post Se la prenotazione è singola, la data di termine è null.
      */
     public Prenotazione(Aula aula, Docente docente, TipoAttivita tipo, String denominazione,
             LocalDate data, LocalTime oraInizio, LocalTime oraFine, int idSerie, LocalDate dataTermine)
@@ -136,6 +147,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce l'aula prenotata.
      * @return l'aula prenotata
      */
     public Aula getAula() {
@@ -143,6 +155,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce il docente responsabile.
      * @return il docente responsabile
      */
     public Docente getDocente() {
@@ -150,6 +163,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce il tipo di attività.
      * @return il tipo di attività
      */
     public TipoAttivita getTipo() {
@@ -157,6 +171,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce il nome dell'attività.
      * @return il nome dell'attività
      */
     public String getDenominazione() {
@@ -164,6 +179,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce il giorno della prenotazione.
      * @return il giorno della prenotazione
      */
     public LocalDate getData() {
@@ -171,6 +187,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce l'ora di inizio.
      * @return l'ora di inizio
      */
     public LocalTime getOraInizio() {
@@ -178,6 +195,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
+     * @brief Restituisce l'ora di fine.
      * @return l'ora di fine
      */
     public LocalTime getOraFine() {
@@ -187,7 +205,8 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     /**
      * @brief Restituisce l'orario della prenotazione in forma leggibile.
      *
-     * Unisce ora di inizio e ora di fine in un'unica stringa
+     * Unisce ora di inizio e ora di fine in un'unica stringa, usata nella
+     * tabella delle prenotazioni.
      *
      * @return l'orario nel formato "09:00 - 11:00"
      */
@@ -196,13 +215,15 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     }
 
     /**
-     * @return l'identificativo della serie, NESSUNA_SERIE se è singola
+     * @brief Restituisce l'identificativo della serie.
+     * @return l'identificativo della serie, #NESSUNA_SERIE se è singola
      */
     public int getIdSerie() {
         return idSerie;
     }
 
     /**
+     * @brief Restituisce l'ultimo giorno della serie.
      * @return l'ultimo giorno della serie, null se è singola
      */
     public LocalDate getDataTermine() {
@@ -211,7 +232,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
     /**
      * @brief Dice se la prenotazione fa parte di una serie ricorrente.
-     * @return true se idSerie è diverso da NESSUNA_SERIE
+     * @return true se idSerie è diverso da #NESSUNA_SERIE
      */
     public boolean isRicorrente() {
         return idSerie != NESSUNA_SERIE;
@@ -219,7 +240,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
     /**
      * @brief Dice se la prenotazione non è ancora iniziata.
-     * @param adesso data e ora da usare come riferimento
+     * @param[in] adesso data e ora da usare come riferimento
      * @return true se la prenotazione inizia dopo il momento indicato
      */
     public boolean isFutura(LocalDateTime adesso) {
@@ -230,12 +251,12 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @brief Controlla se la prenotazione occupa una certa fascia oraria.
      *
      * Due fasce si sovrappongono quando sono nello stesso giorno e ciascuna
-     * inizia prima che l'altra finisca. Si usa anche nella ricerca delle aule
-     * libere.
+     * inizia prima che l'altra finisca: 9-11 e 11-13 non si sovrappongono.
+     * Si usa anche nella ricerca delle aule libere.
      *
-     * @param altraData giorno da controllare
-     * @param inizio ora di inizio della fascia
-     * @param fine ora di fine della fascia
+     * @param[in] altraData giorno da controllare
+     * @param[in] inizio ora di inizio della fascia
+     * @param[in] fine ora di fine della fascia
      * @return true se la prenotazione occupa almeno in parte la fascia indicata
      */
     public boolean orarioSiSovrappone(LocalDate altraData, LocalTime inizio, LocalTime fine) {
@@ -245,7 +266,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     /**
      * @brief Ordina le prenotazioni per data e, a parità di data, per ora di
      * inizio.
-     * @param p la prenotazione da confrontare
+     * @param[in] p la prenotazione da confrontare
      * @return un numero negativo, zero o positivo se questa prenotazione viene
      * prima, insieme o dopo p
      */
