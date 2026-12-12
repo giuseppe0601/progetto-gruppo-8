@@ -42,16 +42,16 @@ import javafx.scene.layout.VBox;
 
 /**
  * @brief Controller della vista per la gestione dei docenti del dipartimento.
- * @details Gestisce le interazioni dell'interfaccia grafica della sezione Docenti:
- *          visualizzazione dell'elenco ordinato, ricerca per cognome o e-mail
- *          istituzionale, e operazioni di inserimento, modifica ed eliminazione
- *          tramite il pannello laterale.
+ * @details Gestisce le interazioni dell'interfaccia grafica della sezione
+ * Docenti: visualizzazione dell'elenco ordinato, ricerca per cognome o e-mail
+ * istituzionale, e operazioni di inserimento, modifica ed eliminazione tramite
+ * il pannello laterale.
  *
- * @author Esposito Salvatore, Cerciello Lorenzo, D'Amore Vincenzo, Guerriero Giuseppe
+ * @author Esposito Salvatore, Cerciello Lorenzo, D'Amore Vincenzo, Guerriero
+ * Giuseppe
  */
 public class DocentiViewController implements Initializable {
 
-    
     @FXML
     private TextField cercaField;
     @FXML
@@ -80,100 +80,89 @@ public class DocentiViewController implements Initializable {
     private Button salvaButton;
     @FXML
     private Button annullaButton;
-    
-    
+
     private GestoreDocenti gestoreDocenti;
     private Archivio archivio;
     private PersistenzaArchivio persistenza;
-    
-    
-    private ObservableList <Docente> docentiList;
-    
+
+    private ObservableList<Docente> docentiList;
+
     private Docente docenteInModifica;
-    
+
     // Proprietà che tiene conto se si è nella fase di inserimento di un nuovo docente
     // (generalmente va a true se si preme "Nuovo docente" e a false quando si esce dalla fase di inserimento
     BooleanProperty staInserendoProperty;
-    
+
     // Proprietà che tiene conto se si è nella fase di modifica di un docente esistente
     // (generalmente va a true se si preme "Modifica" e a false quando si esce dalla fase di modifica
     BooleanProperty staModificandoProperty;
-    
+
     // Proprietà che tiene conto se nessun elemento è selezionato
     BooleanProperty isNotSelezionato;
-
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        
-        
+
         docentiList = FXCollections.observableArrayList();
         docentiTable.setItems(docentiList);
-        
-        
+
         // imposta la proprietà da mostrare nelle colonne
         cognomeClm.setCellValueFactory(new PropertyValueFactory("cognome"));
-        
+
         nomeClm.setCellValueFactory(new PropertyValueFactory("nome"));
-        
+
         emailClm.setCellValueFactory(new PropertyValueFactory("email"));
         //************************
-        
-        
+
         // Blocco che imposta le Proprietà
         staInserendoProperty = new SimpleBooleanProperty(false);
         staModificandoProperty = new SimpleBooleanProperty(false);
-        
 
         BooleanBinding formApertoBinding = staInserendoProperty.or(staModificandoProperty);
-        
-        
+
         isNotSelezionato = new SimpleBooleanProperty(false);
         isNotSelezionato.bind(docentiTable.getSelectionModel().selectedItemProperty().isNull());
-        
+
         BooleanBinding isCampoVuotoBinding = nomeField.textProperty().isEmpty()
                 .or(cognomeField.textProperty().isEmpty())
                 .or(emailField.textProperty().isEmpty());
         //************************
-        
+
         // disabilita il pulsante annulla se non ci si trova in fase di compilazione del form
         annullaButton.disableProperty().bind(formApertoBinding.not());
-        
-        
+
         // disabilita il pulsante modifica se ci si trova già in fase di compilazione del form oppure se nessun elemento della tableview è selezionato
         modificaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
-        
-        
+
         // disattiva i campi di input se non ci si trova in fase di inserimento o modifica di un docente
         emailField.disableProperty().bind(formApertoBinding.not());
-        
+
         nomeField.disableProperty().bind(formApertoBinding.not());
-        
+
         cognomeField.disableProperty().bind(formApertoBinding.not());
         //************************
-        
+
         // disabilita il pulsante elimina se ci si trova in fase di inserimento o modifica di un docente oppure se nessun elemento è selezionato
         eliminaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
-        
+
         // disabilita il pulsante nuovodocente se si è già in fase di inserimento o modifica
         nuovoDocenteButton.disableProperty().bind(formApertoBinding);
-        
+
         docentiTable.disableProperty().bind(formApertoBinding);
-        
+
         salvaButton.disableProperty().bind(formApertoBinding.not().or(isCampoVuotoBinding));
-        
+
         //ricerca: la tabella si aggiorna a ogni carattere scritto
         cercaField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
-        
-    }    
 
+    }
 
     @FXML
     private void nuovoDocente(ActionEvent event) {
-        
+
         docentiTable.getSelectionModel().clearSelection();
 
         svuotaCampi();
@@ -181,13 +170,13 @@ public class DocentiViewController implements Initializable {
         docenteInModifica = null;
 
         staInserendoProperty.set(true);
-        
+
         staModificandoProperty.set(false);
 
         testoLateraleLbl.setText("Inserimento nuovo docente aula");
-        
+
     }
-    
+
     private void svuotaCampi() {
 
         emailField.clear();
@@ -195,18 +184,18 @@ public class DocentiViewController implements Initializable {
         cognomeField.clear();
 
     }
-    
+
     private void riempiCampi(Docente d) {
 
         emailField.setText(d.getEmail());
         nomeField.setText(d.getNome());
         cognomeField.setText(d.getCognome());
-        
+
     }
 
     @FXML
     private void modificaDocente(ActionEvent event) {
-        
+
         docenteInModifica = docentiTable.getSelectionModel().getSelectedItem();
 
         riempiCampi(docenteInModifica);
@@ -214,25 +203,36 @@ public class DocentiViewController implements Initializable {
         staModificandoProperty.set(true);
 
         testoLateraleLbl.setText("Modifica docente " + docenteInModifica.getEmail());
-        
+
     }
 
     @FXML
     private void eliminaDocente(ActionEvent event) {
-        
+
         Docente d = docentiTable.getSelectionModel().getSelectedItem();
+        int numPrenotazioniFuture = gestoreDocenti.contaPrenotazioniFuture(d);
 
-        if (!Avvisi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?\nVerranno eliminate anche le sue prenotazioni future.")) {
-            return;
+        if (numPrenotazioniFuture > 0) {
+
+            if (!Avvisi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.")) {
+                return;
+
+            } else {
+
+                if (!Avvisi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome() + " " + d.getEmail() + "?\nVerrà eliminata anche la prenotazione ad esso associata")) {
+                    return;
+                }
+
+            }
+
+            gestoreDocenti.elimina(d);
+
+            saveArchivio();
+
+            aggiorna();
         }
-
-        gestoreDocenti.elimina(d);
-
-        saveArchivio();
-
-        aggiorna();
     }
-    
+
     public void inizializza(GestoreDocenti gestoreDocenti, Archivio archivio, PersistenzaArchivio persistenza) {
 
         this.gestoreDocenti = gestoreDocenti;
@@ -242,9 +242,9 @@ public class DocentiViewController implements Initializable {
         aggiorna();
 
     }
-    
-    public void aggiorna(){
-        
+
+    public void aggiorna() {
+
         String ricerca = cercaField.getText();
 
         // Ricerca per nome
@@ -255,9 +255,9 @@ public class DocentiViewController implements Initializable {
 
         // Nessuna ricerca: mostra tutte le aule
         docentiList.setAll(gestoreDocenti.getDocenti());
-        
+
     }
-    
+
     private void saveArchivio() {
 
         try {
@@ -278,7 +278,7 @@ public class DocentiViewController implements Initializable {
         try {
 
             if (staInserendoProperty.get()) {
-                gestoreDocenti.aggiungi(new Docente(email, nome, cognome));
+                gestoreDocenti.aggiungi(new Docente(email, cognome, nome));
             } else {
                 gestoreDocenti.modifica(docenteInModifica, email, nome, cognome);
                 docentiTable.getSelectionModel().clearSelection();
@@ -295,17 +295,17 @@ public class DocentiViewController implements Initializable {
             //dati non validi o codice duplicato: il form resta aperto
             Avvisi.errore(ex.getMessage());
         }
-        
+
     }
 
     @FXML
     private void annullaDocente(ActionEvent event) {
-       
+
         docentiTable.getSelectionModel().clearSelection();
         chiudiForm();
-        
+
     }
-    
+
     private void chiudiForm() {
 
         staInserendoProperty.set(false);
@@ -319,7 +319,5 @@ public class DocentiViewController implements Initializable {
         testoLateraleLbl.setText("");
 
     }
-    
-    
-    
+
 }

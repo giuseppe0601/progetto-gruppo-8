@@ -1,6 +1,5 @@
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
-import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.GestioneException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
@@ -38,7 +37,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 /**
  * FXML Controller class
  *
- * @author salvatore
+ * @author salvatore, giuseppeguerriero
  */
 public class PrenotazioniViewController implements Initializable {
 
@@ -210,7 +209,7 @@ public class PrenotazioniViewController implements Initializable {
                 oraFineField.setText(cercaOraFineField.textProperty().getValue());
             }
         });
-      
+
     }
 
     // Riceve gli oggetti del model da MainViewController
@@ -274,16 +273,27 @@ public class PrenotazioniViewController implements Initializable {
             return;
         }
 
-        //prenotazione di una serie: si eliminano questa e le successive
-        if (!Avvisi.conferma("La prenotazione fa parte di una serie ricorrente.\nEliminare questa e le successive?")) {
+        int scelta = Avvisi.sceltaSerie("La prenotazione fa parte di una serie ricorrente.\nCosa vuoi eliminare?");
+
+        //annullato
+        if (scelta == 0) {
             return;
         }
 
-        gestorePrenotazioni.eliminaSerieDa(p);
+        //solo questa occorrenza
+        if (scelta == 1) {
+            gestorePrenotazioni.elimina(p);
+            salvaArchivio();
+            aggiorna();
+            return;
+        }
 
+        //questa e le successive
+        int eliminate = gestorePrenotazioni.eliminaSerieDa(p);
         salvaArchivio();
-
         aggiorna();
+        
+        Avvisi.informazione("Eliminate " + eliminate + " prenotazioni della serie.");
 
     }
 
@@ -338,13 +348,7 @@ public class PrenotazioniViewController implements Initializable {
                     attivitaField.getText().trim(), dataPicker.getValue(), inizio, fine);
 
             if (ricorrenteCheck.isSelected()) {
-                try {
-                gestorePrenotazioni.inserisciRicorrente(p, dataTerminePicker.getValue());}
-                catch (DatiNonValidiException ex) {
-                
-                    Avvisi.errore("La data di termine della serie ricorrente dev'essere uguale o successiva alla data di inizio");
-                
-                }
+                gestorePrenotazioni.inserisciRicorrente(p, dataTerminePicker.getValue());
             } else {
                 gestorePrenotazioni.inserisci(p);
             }

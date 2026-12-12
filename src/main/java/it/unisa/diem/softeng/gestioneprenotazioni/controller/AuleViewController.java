@@ -283,11 +283,22 @@ public class AuleViewController implements Initializable {
     private void eliminaAula(ActionEvent event) {
 
         Aula a = auleTable.getSelectionModel().getSelectedItem();
-
-        if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerranno eliminate anche " + gestoreAule.contaPrenotazioniFuture(a) + " prenotazioni future.")) {
-            return;
+        int numPrenotazioniFuture = gestoreAule.contaPrenotazioniFuture(a);
+        
+        if(numPrenotazioniFuture > 0) {
+            
+            if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerranno eliminate anche " + numPrenotazioniFuture + " prenotazioni future.")) {
+                return;
+            }
+            
+        } else {
+            
+            if (!Avvisi.conferma("Eliminare l'aula " + a.getCodice() + "?\nVerrà eliminata anche la prenotazione ad essa associata")) {
+                return;
+            }
+        
         }
-
+        
         gestoreAule.elimina(a);
 
         saveArchivio();
