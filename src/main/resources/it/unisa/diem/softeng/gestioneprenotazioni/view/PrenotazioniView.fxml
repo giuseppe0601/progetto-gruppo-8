@@ -178,7 +178,7 @@
                         <Insets top="8.0" />
                     </padding>
                     <children>
-                        <Button fx:id="salvaButton" mnemonicParsing="false" onAction="#salvaPrenotazione" prefWidth="90.0" text="Salva" />
+                        <Button fx:id="salvaButton" mnemonicParsing="false" onAction="#salvaPrenotazione" prefWidth="90.0" text="Conferma" />
                         <Button fx:id="annullaButton" mnemonicParsing="false" onAction="#annullaPrenotazione" prefWidth="90.0" text="Annulla" />
                     </children>
                 </HBox>
