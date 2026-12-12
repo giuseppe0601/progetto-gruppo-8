@@ -1,3 +1,9 @@
+/**
+ * @file GestorePrenotazioni.java
+ * @brief Classe GestorePrenotazioni del package model.
+ *
+ * @author Vincenzo D'Amore
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.*;
@@ -10,15 +16,21 @@ import java.util.List;
  * @brief Gestisce le prenotazioni: filtro, ricerca delle aule libere,
  * inserimento singolo e ricorrente, eliminazione e controllo dei conflitti.
  *
- * @author Vincenzo D'Amore
+ * Lavora sulle liste dell'Archivio ricevuto nel costruttore. È usato anche
+ * da GestoreDocenti e GestoreAule per contare ed eliminare le prenotazioni
+ * future prima di eliminare un docente o un'aula.
+ *
+ * @invariant Nell'archivio non ci sono due prenotazioni sovrapposte per la
+ *            stessa aula o per lo stesso docente.
  */
 public class GestorePrenotazioni {
 
+    /** @brief L'archivio che contiene le prenotazioni. */
     private final Archivio archivio;
 
     /**
      * @brief Crea il gestore delle prenotazioni.
-     * @param archivio l'archivio che contiene i dati
+     * @param[in] archivio l'archivio che contiene i dati
      */
     public GestorePrenotazioni(Archivio archivio) {
         this.archivio = archivio;
@@ -26,7 +38,7 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Restituisce tutte le prenotazioni.
-     * @return la lista delle prenotazioni
+     * @return la lista delle prenotazioni, ordinata per data e ora di inizio
      */
     public List<Prenotazione> getPrenotazioni() {
         return this.archivio.getPrenotazioni();
@@ -34,9 +46,10 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Filtra le prenotazioni per aula e/o docente.
-     * @param aula l'aula, oppure null per non filtrare per aula
-     * @param docente il docente, oppure null per non filtrare per docente
-     * @return le prenotazioni che rispettano i filtri
+     * @param[in] aula l'aula, oppure null per non filtrare per aula
+     * @param[in] docente il docente, oppure null per non filtrare per docente
+     * @return le prenotazioni che rispettano i filtri, ordinate per data e ora;
+     *         tutte le prenotazioni se entrambi i filtri sono null
      */
     public List<Prenotazione> filtra(Aula aula, Docente docente) {
         if (aula == null && docente == null) {
@@ -72,10 +85,11 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Cerca le aule libere in una data e in una fascia oraria.
-     * @param data la data
-     * @param inizio l'ora di inizio
-     * @param fine l'ora di fine
-     * @return le aule senza prenotazioni sovrapposte
+     * @param[in] data la data
+     * @param[in] inizio l'ora di inizio
+     * @param[in] fine l'ora di fine
+     * @return le aule senza prenotazioni sovrapposte alla fascia indicata
+     *         (vedi Prenotazione#orarioSiSovrappone)
      * @throws DatiNonValidiException se l'ora di inizio non precede l'ora di
      * fine
      */
@@ -98,9 +112,10 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Inserisce una prenotazione singola.
-     * @param nuova la prenotazione da inserire
+     * @param[in] nuova la prenotazione da inserire
      * @throws ConflittoPrenotazioneException se l'aula o il docente sono già
      * occupati in quell'orario
+     * @post Se non viene lanciata l'eccezione, nuova è nell'archivio.
      */
     public void inserisci(Prenotazione nuova) throws ConflittoPrenotazioneException {
         controllaConflitti(nuova);
@@ -111,13 +126,15 @@ public class GestorePrenotazioni {
      * @brief Inserisce una prenotazione ricorrente, una occorrenza a settimana
      * fino a dataTermine.
      *
-     * Se anche una sola occorrenza è in conflitto, non viene inserita nessuna
-     * occorrenza.
+     * Prima crea e controlla tutte le occorrenze, poi le aggiunge all'archivio.
+     * Tutte le occorrenze hanno lo stesso idSerie, nuovo.
      *
-     * @param prima la prima occorrenza
-     * @param dataTermine l'ultima data possibile della serie
+     * @param[in] prima la prima occorrenza
+     * @param[in] dataTermine l'ultima data possibile della serie
      * @return le occorrenze create
-     * @throws GestioneException se un'occorrenza non è valida o è in conflitto
+     * @throws GestioneException se dataTermine è prima della prima occorrenza,
+     * oppure se un'occorrenza non è valida o è in conflitto
+     * @post Se viene lanciata l'eccezione, nessuna occorrenza è inserita.
      */
     public List<Prenotazione> inserisciRicorrente(Prenotazione prima, LocalDate dataTermine) throws GestioneException {
 
@@ -147,7 +164,8 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Elimina una prenotazione.
-     * @param p la prenotazione da eliminare
+     * @param[in] p la prenotazione da eliminare
+     * @post p non è più nell'archivio.
      */
     public void elimina(Prenotazione p) {
         this.archivio.rimuoviPrenotazione(p);
@@ -155,10 +173,11 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Elimina l'occorrenza indicata e le successive della stessa serie.
-     * @pre p fa parte di una serie (idSerie diverso da 0)
-     * @param p l'occorrenza da cui iniziare
+     * @param[in] p l'occorrenza da cui iniziare
      * @return il numero di prenotazioni eliminate
      * @throws IllegalArgumentException se p non fa parte di una serie
+     * @pre p fa parte di una serie (vedi Prenotazione#isRicorrente).
+     * @post Le occorrenze della serie precedenti a p restano nell'archivio.
      */
     public int eliminaSerieDa(Prenotazione p) {
         if (!p.isRicorrente()) {
@@ -179,8 +198,9 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Conta le prenotazioni future di un docente.
-     * @param d il docente
-     * @return il numero di prenotazioni future
+     * @param[in] d il docente
+     * @return il numero di prenotazioni del docente che iniziano dopo adesso
+     *         (vedi Prenotazione#isFutura)
      */
     public int contaFuture(Docente d) {
         Iterator<Prenotazione> i = this.archivio.getPrenotazioni().iterator();
@@ -197,8 +217,9 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Conta le prenotazioni future di un'aula.
-     * @param a l'aula
-     * @return il numero di prenotazioni future
+     * @param[in] a l'aula
+     * @return il numero di prenotazioni dell'aula che iniziano dopo adesso
+     *         (vedi Prenotazione#isFutura)
      */
     public int contaFuture(Aula a) {
         Iterator<Prenotazione> i = this.archivio.getPrenotazioni().iterator();
@@ -215,8 +236,9 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Elimina le prenotazioni future di un docente.
-     * @param d il docente
+     * @param[in] d il docente
      * @return il numero di prenotazioni eliminate
+     * @post Il docente non ha più prenotazioni future; quelle passate restano.
      */
     public int eliminaFuture(Docente d) {
         List<Prenotazione> daEliminare = new ArrayList<>();
@@ -233,8 +255,9 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Elimina le prenotazioni future di un'aula.
-     * @param a l'aula
+     * @param[in] a l'aula
      * @return il numero di prenotazioni eliminate
+     * @post L'aula non ha più prenotazioni future; quelle passate restano.
      */
     public int eliminaFuture(Aula a) {
         List<Prenotazione> daEliminare = new ArrayList<>();
@@ -250,7 +273,9 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * Elimina le prenotazioni della lista e restituisce quante sono.
+     * @brief Elimina dall'archivio tutte le prenotazioni della lista.
+     * @param[in] daEliminare le prenotazioni da eliminare
+     * @return il numero di prenotazioni eliminate
      */
     private int eliminaTutte(List<Prenotazione> daEliminare) {
         Iterator<Prenotazione> i = daEliminare.iterator();
@@ -261,8 +286,12 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * Lancia l'eccezione se l'aula o il docente sono già occupati nell'orario
-     * della prenotazione.
+     * @brief Controlla che l'aula e il docente della prenotazione siano liberi.
+     * @param[in] nuova la prenotazione da controllare
+     * @throws ConflittoPrenotazioneException se l'aula o il docente sono già
+     * occupati nell'orario della prenotazione
+     * @see #isAulaLibera
+     * @see #isDocenteLibero
      */
     private void controllaConflitti(Prenotazione nuova) throws ConflittoPrenotazioneException {
         if (!isAulaLibera(nuova.getAula(), nuova.getData(), nuova.getOraInizio(), nuova.getOraFine())) {
@@ -274,8 +303,14 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * Dice se l'aula non ha prenotazioni sovrapposte nella data e nell'orario
-     * indicati.
+     * @brief Dice se l'aula non ha prenotazioni sovrapposte nella data e
+     * nell'orario indicati.
+     * @param[in] aula l'aula da controllare
+     * @param[in] data il giorno
+     * @param[in] inizio l'ora di inizio della fascia
+     * @param[in] fine l'ora di fine della fascia
+     * @return true se l'aula è libera
+     * @see Prenotazione#orarioSiSovrappone
      */
     private boolean isAulaLibera(Aula aula, LocalDate data, LocalTime inizio, LocalTime fine) {
         Iterator<Prenotazione> i = this.archivio.getPrenotazioni().iterator();
@@ -292,8 +327,14 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * Dice se il docente non ha prenotazioni sovrapposte nella data e
+     * @brief Dice se il docente non ha prenotazioni sovrapposte nella data e
      * nell'orario indicati.
+     * @param[in] docente il docente da controllare
+     * @param[in] data il giorno
+     * @param[in] inizio l'ora di inizio della fascia
+     * @param[in] fine l'ora di fine della fascia
+     * @return true se il docente è libero
+     * @see Prenotazione#orarioSiSovrappone
      */
     private boolean isDocenteLibero(Docente docente, LocalDate data, LocalTime inizio, LocalTime fine) {
         Iterator<Prenotazione> i = this.archivio.getPrenotazioni().iterator();
@@ -310,15 +351,17 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * Restituisce un id di serie non ancora usato.
+     * @brief Restituisce un id di serie non ancora usato.
+     * @return l'id di serie più alto presente nell'archivio, più uno
      */
     private int nuovoIdSerie() {
         return trovaIdSerieMassimo() + 1;
     }
 
     /**
-     * Restituisce l'id di serie più alto presente nell'archivio, 0 se non ci
-     * sono serie.
+     * @brief Trova l'id di serie più alto presente nell'archivio.
+     * @return l'id di serie più alto, 0 (cioè Prenotazione#NESSUNA_SERIE) se
+     *         non ci sono serie
      */
     private int trovaIdSerieMassimo() {
         Iterator<Prenotazione> i = this.archivio.getPrenotazioni().iterator();
