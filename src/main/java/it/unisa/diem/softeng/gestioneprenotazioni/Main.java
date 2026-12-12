@@ -61,6 +61,7 @@ public class Main extends Application {
                 .getResource("/it/unisa/diem/softeng/gestioneprenotazioni/view/stile.css")
                 .toExternalForm());
         
+        
         primaryStage.setTitle("Gestione Prenotazioni Aule");
         primaryStage.setScene(scene);
         primaryStage.show();
