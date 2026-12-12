@@ -1,3 +1,9 @@
+/**
+ * @file GestoreAule.java
+ * @brief Classe GestoreAule del package model.
+ *
+ * @author Vincenzo D'Amore
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.model;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
@@ -10,17 +16,23 @@ import java.util.List;
  * @brief Gestisce le aule: ricerca, inserimento, modifica, eliminazione
  * e conteggio delle prenotazioni future associate.
  *
- * @author Vincenzo D'Amore
+ * Quando elimina un'aula, elimina anche le sue prenotazioni future (lo fa
+ * con GestorePrenotazioni).
+ *
+ * @invariant Nell'archivio non ci sono due aule con lo stesso codice
+ *            (senza distinguere maiuscole e minuscole).
  */
 public class GestoreAule {
 
+    /** @brief L'archivio che contiene le aule. */
     private final Archivio archivio;
+    /** @brief Serve per contare ed eliminare le prenotazioni future di un'aula. */
     private final GestorePrenotazioni gestorePrenotazioni;
 
     /**
      * @brief Crea il gestore delle aule.
-     * @param archivio l'archivio che contiene i dati
-     * @param gestorePrenotazioni il gestore utilizzato per le prenotazioni delle aule
+     * @param[in] archivio l'archivio che contiene i dati
+     * @param[in] gestorePrenotazioni il gestore delle prenotazioni
      */
     public GestoreAule(Archivio archivio, GestorePrenotazioni gestorePrenotazioni) {
         this.archivio = archivio;
@@ -37,8 +49,12 @@ public class GestoreAule {
 
     /**
      * @brief Cerca le aule il cui nome o codice contiene il testo indicato.
-     * @param testo il testo da cercare (case-insensitive)
-     * @return le aule che corrispondono alla ricerca
+     *
+     * La ricerca non distingue maiuscole e minuscole.
+     *
+     * @param[in] testo il testo da cercare
+     * @return le aule che corrispondono alla ricerca; una lista vuota se
+     *         nessuna corrisponde
      */
     public List<Aula> cerca(String testo) {
         List<Aula> trovate = new ArrayList<>();
@@ -56,8 +72,9 @@ public class GestoreAule {
 
     /**
      * @brief Cerca le aule con una capienza almeno pari a quella indicata.
-     * @param capienzaMinima la capienza minima richiesta
-     * @return le aule che rispettano il requisito di capienza
+     * @param[in] capienzaMinima la capienza minima richiesta
+     * @return le aule con capienza maggiore o uguale a capienzaMinima; una
+     *         lista vuota se nessuna la rispetta
      */
     public List<Aula> cercaPerCapienza(int capienzaMinima) {
         List<Aula> trovate = new ArrayList<>();
@@ -74,8 +91,9 @@ public class GestoreAule {
 
     /**
      * @brief Aggiunge una nuova aula.
-     * @param nuova l'aula da aggiungere
+     * @param[in] nuova l'aula da aggiungere
      * @throws ElementoDuplicatoException se il codice dell'aula è già presente
+     * @post Se non viene lanciata l'eccezione, l'aula è presente nell'archivio.
      */
     public void aggiungi(Aula nuova) throws ElementoDuplicatoException {
         if (esisteCodice(nuova.getCodice())) {
@@ -86,14 +104,19 @@ public class GestoreAule {
 
     /**
      * @brief Modifica i dati di un'aula esistente.
-     * @param aula l'aula da modificare
-     * @param codice il nuovo codice
-     * @param nome il nuovo nome
-     * @param edificio il nuovo edificio
-     * @param piano il nuovo piano
-     * @param capienza la nuova capienza
+     *
+     * Il controllo sul codice duplicato si fa solo se il codice viene modificato.
+     *
+     * @param[inout] aula l'aula da modificare; alla fine ha i nuovi dati
+     * @param[in] codice il nuovo codice
+     * @param[in] nome il nuovo nome
+     * @param[in] edificio il nuovo edificio
+     * @param[in] piano il nuovo piano
+     * @param[in] capienza la nuova capienza, maggiore di zero
      * @throws ElementoDuplicatoException se il nuovo codice è già usato da un'altra aula
      * @throws DatiNonValidiException se i dati inseriti non sono validi
+     * @pre aula è presente nell'archivio.
+     * @post Se viene lanciata un'eccezione, l'aula resta com'era.
      */
     public void modifica(Aula aula, String codice, String nome, String edificio, int piano, int capienza)
             throws ElementoDuplicatoException, DatiNonValidiException {
@@ -104,9 +127,11 @@ public class GestoreAule {
     }
 
     /**
-     * @brief Conta le prenotazioni future di un'aula.
-     * @param aula l'aula
+     * @brief Conta le prenotazioni future di un'aula, per l'avviso prima
+     * dell'eliminazione.
+     * @param[in] aula l'aula
      * @return il numero di prenotazioni future
+     * @see GestorePrenotazioni#contaFuture
      */
     public int contaPrenotazioniFuture(Aula aula) {
         return this.gestorePrenotazioni.contaFuture(aula);
@@ -114,8 +139,11 @@ public class GestoreAule {
 
     /**
      * @brief Elimina un'aula e le sue prenotazioni future.
-     * @param aula l'aula da eliminare
+     * @param[in] aula l'aula da eliminare
      * @return il numero di prenotazioni future eliminate
+     * @pre aula è presente nell'archivio.
+     * @post L'aula e le sue prenotazioni future non sono più nell'archivio;
+     *       le prenotazioni passate restano.
      */
     public int elimina(Aula aula) {
         int eliminate = this.gestorePrenotazioni.eliminaFuture(aula);
@@ -124,7 +152,10 @@ public class GestoreAule {
     }
 
     /**
-     * Dice se esiste già un'aula con il codice indicato (case-insensitive).
+     * @brief Dice se esiste già un'aula con il codice indicato, senza
+     * distinguere le maiuscole.
+     * @param[in] codice il codice da cercare
+     * @return true se il codice è già usato, false altrimenti
      */
     private boolean esisteCodice(String codice) {
         Iterator<Aula> i = this.archivio.getAule().iterator();
