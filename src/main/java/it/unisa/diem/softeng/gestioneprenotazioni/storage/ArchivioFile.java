@@ -1,3 +1,9 @@
+/**
+ * @file ArchivioFile.java
+ * @brief Classe ArchivioFile del package storage.
+ *
+ * @author Giuseppe Guerriero
+ */
 package it.unisa.diem.softeng.gestioneprenotazioni.storage;
 
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException;
@@ -15,19 +21,22 @@ import java.io.ObjectOutputStream;
 /**
  * @brief Salva e carica l'intero archivio in un unico file, con la serializzazione Java.
  *
- * L'archivio viene scritto come un solo oggetto: docenti, aule e prenotazioni,
- * insieme ai collegamenti tra loro, vengono salvati e ripristinati da Java.
+ * L'archivio si scrive come un solo oggetto, e Java salva e ripristina da solo
+ * docenti, aule, prenotazioni e i collegamenti tra loro.
+ * Il Main la crea con il file "archivio.bin".
  *
- * @author giuseppeguerriero
+ * @see PersistenzaArchivio
  */
 public class ArchivioFile implements PersistenzaArchivio {
 
-    /** Nome del file in cui è salvato l'archivio. */
+    /** @brief Nome del file in cui è salvato l'archivio. */
     private final String nomefile;
 
     /**
      * @brief Crea l'oggetto che lavora sul file indicato.
-     * @param nomefile nome del file dell'archivio
+     *
+     *
+     * @param[in] nomefile nome del file dell'archivio
      */
     public ArchivioFile(String nomefile) {
         this.nomefile = nomefile;
@@ -35,8 +44,9 @@ public class ArchivioFile implements PersistenzaArchivio {
 
     /**
      * @brief Scrive l'intero archivio nel file, sostituendo il contenuto precedente.
-     * @param archivio l'archivio da salvare
+     * @param[in] archivio l'archivio da salvare
      * @throws PersistenzaException se il file non si può scrivere
+     * @post Il file contiene l'archivio, che si può rileggere con #carica.
      */
     @Override
     public void salva(Archivio archivio) throws PersistenzaException {
@@ -55,7 +65,7 @@ public class ArchivioFile implements PersistenzaArchivio {
      *
      * Se il file non esiste ancora (primo avvio) restituisce un archivio vuoto.
      *
-     * @return l'archivio letto dal file
+     * @return l'archivio letto dal file, oppure un archivio vuoto
      * @throws PersistenzaException se il file non si può leggere o non contiene un archivio valido
      */
     @Override
