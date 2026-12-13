@@ -1,8 +1,7 @@
-/**
- * @file MainViewController.java
- * @brief Classe MainViewController del package controller.
- *
- * @author Salvatore Esposito
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
@@ -18,12 +17,9 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Tab;
 
 /**
- * @brief Controller della finestra principale (vista MainView.fxml).
+ * FXML Controller class
  *
- * La finestra contiene tre schede: Docenti, Aule e Prenotazioni. Ogni scheda
- * ha il suo controller (DocentiViewController, AuleViewController,
- * PrenotazioniViewController); questo controller riceve dal Main gli oggetti
- * del model e li passa a ciascuna scheda.
+ * @author salvatore
  */
 public class MainViewController implements Initializable {
 
@@ -41,28 +37,12 @@ public class MainViewController implements Initializable {
     private PrenotazioniViewController prenotazioniViewController;
 
     /**
-     * @brief Chiamato da JavaFX dopo il caricamento della vista; qui non
-     *        serve preparare nulla.
-     * @param[in] url non usato
-     * @param[in] rb non usato
+     * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
     }
 
-    /**
-     * @brief Passa gli oggetti del model ai controller delle tre schede.
-     *
-     * Fa anche in modo che la scheda Prenotazioni si ricarichi ogni volta che
-     * la si apre: così trova le aule e i docenti appena inseriti nelle altre schede.
-     *
-     * @param[in] gestoreDocenti il gestore dei docenti
-     * @param[in] gestoreAule il gestore delle aule
-     * @param[in] gestorePrenotazioni il gestore delle prenotazioni
-     * @param[in] archivio l'archivio da salvare dopo ogni modifica
-     * @param[in] persistenza l'oggetto che salva l'archivio su file
-     * @pre Va chiamato una volta dal Main, subito dopo il caricamento di MainView.fxml.
-     */
     public void inizializza(GestoreDocenti gestoreDocenti,
             GestoreAule gestoreAule,
             GestorePrenotazioni gestorePrenotazioni,
