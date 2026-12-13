@@ -3,8 +3,8 @@
  * @brief Eccezione PersistenzaException del package exception.
  *
  * @author Giuseppe Guerriero
- * @date 12/12/2026
- * @version 1.0
+ *
+ *
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.exception;
 

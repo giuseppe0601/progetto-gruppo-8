@@ -2,7 +2,7 @@
  * @file PrenotazioniViewController.java
  * @brief Classe PrenotazioniViewController del package controller.
  *
- * @author Esposito Salvatore, Giuseppe Guerriero
+ * @author Giuseppe Guerriero, Salvatore Esposito
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
