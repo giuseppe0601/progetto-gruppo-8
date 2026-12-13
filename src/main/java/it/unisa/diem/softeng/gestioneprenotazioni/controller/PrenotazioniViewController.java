@@ -26,7 +26,6 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
-import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -72,6 +71,8 @@ public class PrenotazioniViewController implements Initializable {
     private TableColumn<Prenotazione, String> docenteClm;
     @FXML
     private TableColumn<Prenotazione, String> attivitaClm;
+    @FXML
+    private TableColumn<Prenotazione, String> descrizioneClm;
     @FXML
     private TableColumn<Prenotazione, String> ricorrenzaClm;
 
@@ -159,6 +160,8 @@ public class PrenotazioniViewController implements Initializable {
         docenteClm.setCellValueFactory(new PropertyValueFactory("docente"));
 
         attivitaClm.setCellValueFactory(new PropertyValueFactory("tipo"));
+        
+        descrizioneClm.setCellValueFactory(new PropertyValueFactory("denominazione"));
 
         ricorrenzaClm.setCellValueFactory(new PropertyValueFactory("dataTermine"));
 

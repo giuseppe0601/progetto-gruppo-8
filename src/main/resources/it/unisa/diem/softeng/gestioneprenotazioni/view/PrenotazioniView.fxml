@@ -50,6 +50,7 @@
                         <TableColumn fx:id="aulaClm" prefWidth="90.0" text="Aula" />
                         <TableColumn fx:id="docenteClm" prefWidth="130.0" text="Docente" />
                         <TableColumn fx:id="attivitaClm" prefWidth="120.0" text="Tipo attività" />
+                  <TableColumn fx:id="descrizioneClm" prefWidth="120.0" text="Descrizione" />
                         <TableColumn fx:id="ricorrenzaClm" prefWidth="90.0" text="Fino al" />
                     </columns>
                     <columnResizePolicy>
