@@ -1,7 +1,8 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file DocentiViewController.java
+ * @brief Classe DocentiViewController del package controller.
+ *
+ * @author Salvatore Esposito, Lorenzo Cerciello, Vincenzo D'Amore, Giuseppe Guerriero
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
@@ -41,14 +42,12 @@ import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.VBox;
 
 /**
- * @brief Controller della vista per la gestione dei docenti del dipartimento.
- * @details Gestisce le interazioni dell'interfaccia grafica della sezione
- * Docenti: visualizzazione dell'elenco ordinato, ricerca per cognome o e-mail
- * istituzionale, e operazioni di inserimento, modifica ed eliminazione tramite
- * il pannello laterale.
+ * @brief Controller della scheda Docenti (vista DocentiView.fxml).
  *
- * @author Esposito Salvatore, Cerciello Lorenzo, D'Amore Vincenzo, Guerriero
- * Giuseppe
+ * Mostra i docenti in ordine alfabetico, li cerca per cognome o e-mail e,
+ * con il form laterale, permette di inserirli, modificarli ed eliminarli.
+ * Il lavoro sui dati lo fa GestoreDocenti; dopo ogni modifica la scheda salva
+ * l'archivio.
  */
 public class DocentiViewController implements Initializable {
 
@@ -81,27 +80,47 @@ public class DocentiViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
+    /** @brief Gestore delle operazioni sui docenti. */
     private GestoreDocenti gestoreDocenti;
+    /** @brief Archivio da salvare dopo ogni modifica. */
     private Archivio archivio;
+    /** @brief Oggetto che salva l'archivio su file. */
     private PersistenzaArchivio persistenza;
 
+    /** @brief Lista mostrata nella tabella. */
     private ObservableList<Docente> docentiList;
 
+    /** @brief Docente che si sta modificando, null se il form non è in modifica. */
     private Docente docenteInModifica;
 
-    // Proprietà che tiene conto se si è nella fase di inserimento di un nuovo docente
-    // (generalmente va a true se si preme "Nuovo docente" e a false quando si esce dalla fase di inserimento
+    /**
+     * @brief Vero mentre il form è aperto per inserire un nuovo docente.
+     *
+     * Diventa true quando si preme "Nuovo docente" e torna false quando il
+     * form si chiude.
+     */
     BooleanProperty staInserendoProperty;
 
-    // Proprietà che tiene conto se si è nella fase di modifica di un docente esistente
-    // (generalmente va a true se si preme "Modifica" e a false quando si esce dalla fase di modifica
+    /**
+     * @brief Vero mentre il form è aperto per modificare un docente esistente.
+     *
+     * Diventa true quando si preme "Modifica" e torna false quando il form si
+     * chiude.
+     */
     BooleanProperty staModificandoProperty;
 
-    // Proprietà che tiene conto se nessun elemento è selezionato
+    /** @brief Vero quando nessun docente è selezionato nella tabella. */
     BooleanProperty isNotSelezionato;
 
     /**
-     * Initializes the controller class.
+     * @brief Prepara la scheda dopo il caricamento dell'FXML.
+     *
+     * Collega le colonne agli attributi di Docente, imposta i binding che
+     * attivano e disattivano pulsanti e campi, e registra il listener della
+     * ricerca. Il gestore qui non c'è ancora: arriva dopo, con #inizializza.
+     *
+     * @param[in] url non usato
+     * @param[in] rb non usato
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -160,6 +179,11 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Apre il form vuoto per inserire un nuovo docente.
+     *
+     * @param[in] event evento del pulsante Nuovo docente
+     */
     @FXML
     private void nuovoDocente(ActionEvent event) {
 
@@ -177,6 +201,9 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Svuota i campi del form.
+     */
     private void svuotaCampi() {
 
         emailField.clear();
@@ -185,6 +212,10 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Scrive nei campi del form i dati del docente.
+     * @param[in] d il docente da mostrare
+     */
     private void riempiCampi(Docente d) {
 
         emailField.setText(d.getEmail());
@@ -193,6 +224,12 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Apre il form con i dati del docente selezionato.
+     *
+     * @param[in] event evento del pulsante Modifica
+     * @pre Un docente è selezionato nella tabella.
+     */
     @FXML
     private void modificaDocente(ActionEvent event) {
 
@@ -206,6 +243,15 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Elimina il docente selezionato dopo la conferma dell'utente.
+     *
+     * Insieme al docente vengono eliminate le sue prenotazioni future: il messaggio
+     * di conferma dice quante sono (vedi GestoreDocenti#contaPrenotazioniFuture).
+     *
+     * @param[in] event evento del pulsante Elimina
+     * @pre Un docente è selezionato nella tabella.
+     */
     @FXML
     private void eliminaDocente(ActionEvent event) {
 
@@ -234,6 +280,16 @@ public class DocentiViewController implements Initializable {
         aggiorna();
     }
 
+    /**
+     * @brief Riceve gli oggetti del model e riempie la tabella.
+     *
+     * Viene chiamato da MainViewController dopo il caricamento della scheda.
+     *
+     * @param[in] gestoreDocenti gestore dei docenti
+     * @param[in] archivio archivio da salvare dopo ogni modifica
+     * @param[in] persistenza oggetto che salva l'archivio su file
+     * @pre Va chiamato una volta, subito dopo il caricamento della vista.
+     */
     public void inizializza(GestoreDocenti gestoreDocenti, Archivio archivio, PersistenzaArchivio persistenza) {
 
         this.gestoreDocenti = gestoreDocenti;
@@ -244,6 +300,12 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Ricarica la tabella dal gestore.
+     *
+     * Se il campo di ricerca non è vuoto mostra solo i docenti il cui cognome o
+     * e-mail contiene il testo (vedi GestoreDocenti#cerca), altrimenti tutti.
+     */
     public void aggiorna() {
 
         String ricerca = cercaField.getText();
@@ -259,6 +321,11 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Salva l'archivio su file.
+     *
+     * Se il salvataggio non riesce mostra un messaggio di errore.
+     */
     private void saveArchivio() {
 
         try {
@@ -269,6 +336,16 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Salva il docente inserito o modificato nel form.
+     *
+     * Se si sta inserendo crea un nuovo docente, altrimenti modifica quello
+     * selezionato. Se i dati non sono validi o l'e-mail è già usata mostra un
+     * errore e lascia il form aperto.
+     *
+     * @param[in] event evento del pulsante Salva
+     * @post Se l'operazione riesce, l'archivio è salvato e il form è chiuso.
+     */
     @FXML
     private void salvaDocente(ActionEvent event) {
 
@@ -299,6 +376,11 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Chiude il form senza salvare.
+     *
+     * @param[in] event evento del pulsante Annulla
+     */
     @FXML
     private void annullaDocente(ActionEvent event) {
 
@@ -307,6 +389,9 @@ public class DocentiViewController implements Initializable {
 
     }
 
+    /**
+     * @brief Chiude il form e lo riporta allo stato iniziale.
+     */
     private void chiudiForm() {
 
         staInserendoProperty.set(false);
