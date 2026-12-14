@@ -114,9 +114,9 @@ public class DocentiViewController implements Initializable {
     /**
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
      *
-     * Collega le colonne agli attributi di Docente, imposta i binding che
-     * attivano e disattivano pulsanti e campi, e registra il listener della
-     * ricerca. Il gestore qui non c'è ancora: arriva dopo, con #inizializza.
+     * Collega la tabella alla lista, imposta i binding di pulsanti e campi e
+     * registra il listener della ricerca. Il gestore qui non c'è ancora:
+     * arriva dopo, con #inizializza.
      *
      * @param[in] url non usato
      * @param[in] rb non usato
@@ -124,56 +124,81 @@ public class DocentiViewController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
+        configuraTabella();
+
+        configuraBinding();
+
+        configuraRicerca();
+
+    }
+
+    /**
+     * @brief Collega la tabella alla lista e le colonne agli attributi di
+     * Docente.
+     */
+    private void configuraTabella() {
+
         docentiList = FXCollections.observableArrayList();
+
         docentiTable.setItems(docentiList);
 
-        // imposta la proprietà da mostrare nelle colonne
         cognomeClm.setCellValueFactory(new PropertyValueFactory("cognome"));
 
         nomeClm.setCellValueFactory(new PropertyValueFactory("nome"));
 
         emailClm.setCellValueFactory(new PropertyValueFactory("email"));
-        //************************
 
-        // Blocco che imposta le Proprietà
+    }
+
+    /**
+     * @brief Imposta i binding che attivano e disattivano pulsanti, tabella e
+     * campi in base allo stato della scheda.
+     */
+    private void configuraBinding() {
+
+        //stato dei campi laterali
         staInserendoProperty = new SimpleBooleanProperty(false);
+
         staModificandoProperty = new SimpleBooleanProperty(false);
 
         BooleanBinding formApertoBinding = staInserendoProperty.or(staModificandoProperty);
 
         isNotSelezionato = new SimpleBooleanProperty(false);
+
         isNotSelezionato.bind(docentiTable.getSelectionModel().selectedItemProperty().isNull());
 
         BooleanBinding isCampoVuotoBinding = nomeField.textProperty().isEmpty()
                 .or(cognomeField.textProperty().isEmpty())
                 .or(emailField.textProperty().isEmpty());
-        //************************
 
-        // disabilita il pulsante annulla se non ci si trova in fase di compilazione del form
-        annullaButton.disableProperty().bind(formApertoBinding.not());
+        //pulsanti
+        nuovoDocenteButton.disableProperty().bind(formApertoBinding);
 
-        // disabilita il pulsante modifica se ci si trova già in fase di compilazione del form oppure se nessun elemento della tableview è selezionato
         modificaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
 
-        // disattiva i campi di input se non ci si trova in fase di inserimento o modifica di un docente
+        eliminaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
+
+        salvaButton.disableProperty().bind(formApertoBinding.not().or(isCampoVuotoBinding));
+
+        annullaButton.disableProperty().bind(formApertoBinding.not());
+
+        //tabella bloccata mentre si compilano i campi
+        docentiTable.disableProperty().bind(formApertoBinding);
+
+        //campi attivi solo durante inserimento o modifica
         emailField.disableProperty().bind(formApertoBinding.not());
 
         nomeField.disableProperty().bind(formApertoBinding.not());
 
         cognomeField.disableProperty().bind(formApertoBinding.not());
-        //************************
 
-        // disabilita il pulsante elimina se ci si trova in fase di inserimento o modifica di un docente oppure se nessun elemento è selezionato
-        eliminaButton.disableProperty().bind(formApertoBinding.or(isNotSelezionato));
+    }
 
-        // disabilita il pulsante nuovodocente se si è già in fase di inserimento o modifica
-        nuovoDocenteButton.disableProperty().bind(formApertoBinding);
+    /**
+     * @brief Aggiorna la tabella a ogni carattere scritto nel campo di ricerca.
+     */
+    private void configuraRicerca() {
 
-        docentiTable.disableProperty().bind(formApertoBinding);
-
-        salvaButton.disableProperty().bind(formApertoBinding.not().or(isCampoVuotoBinding));
-
-        //ricerca: la tabella si aggiorna a ogni carattere scritto
         cercaField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
     }
@@ -275,7 +300,7 @@ public class DocentiViewController implements Initializable {
 
         gestoreDocenti.elimina(d);
 
-        saveArchivio();
+        salvaArchivio();
 
         aggiorna();
     }
@@ -318,7 +343,7 @@ public class DocentiViewController implements Initializable {
      *
      * Se il salvataggio non riesce mostra un messaggio di errore.
      */
-    private void saveArchivio() {
+    private void salvaArchivio() {
 
         try {
             persistenza.salva(archivio);
@@ -355,7 +380,7 @@ public class DocentiViewController implements Initializable {
             }
 
             //si arriva qui solo se l'operazione è riuscita
-            saveArchivio();
+            salvaArchivio();
 
             chiudiForm();
 
