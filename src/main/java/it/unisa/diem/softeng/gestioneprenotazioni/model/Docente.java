@@ -92,21 +92,25 @@ public class Docente implements Comparable<Docente>, Serializable {
     /**
      * @brief Aggiorna tutti i dati del docente.
      *
-     * Prima controlla che l'e-mail sia valida (vedi #controllaEmail) e
-     * assegna la nuova e-mail, poi verifica che nome e cognome non
-     * contengano cifre numeriche e li aggiorna.
+     * Verifica innanzitutto che nome e cognome non siano vuoti o composti
+     * solo da spazi e non contengano cifre numeriche, assegnandoli poi al
+     * docente; infine controlla che l'e-mail sia valida (vedi #controllaEmail)
+     * e la aggiorna.
      *
      * @param[in] email   nuova e-mail istituzionale del docente
      * @param[in] cognome nuovo cognome del docente
      * @param[in] nome    nuovo nome del docente
-     * @throws DatiNonValidiException se il formato dell'e-mail non è valido,
-     *                                se il nome contiene numeri o se il
-     *                                cognome contiene numeri
+     * @throws DatiNonValidiException se nome o cognome sono vuoti/composti
+     *                                solo da spazi, se contengono cifre
+     *                                numeriche oppure se l'e-mail non è valida
      * @post Se non viene lanciata alcuna eccezione il docente ha i nuovi dati;
-     *       in caso di eccezione su nome o cognome l'e-mail è già stata
-     *       aggiornata mentre i campi successivi restano invariati.
+     *       in caso di eccezione su cognome, nome è già stato aggiornato;
+     *       in caso di eccezione su email, nome e cognome sono già stati
+     *       aggiornati mentre l'e-mail resta invariata.
      */
     void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
+        if(nome.trim().isEmpty()) throw new DatiNonValidiException("Formato nome non valido, il campo nome non può essere vuoto");
+        if(cognome.trim().isEmpty()) throw new DatiNonValidiException("Formato cognome non valido, il campo cognome non può contenere solo spazi");
         if(nome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato nome non valido, il nome non può contenere numeri");
         if(cognome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato cognome non valido, il cognome non può contenere numeri");
         this.nome = nome;
