@@ -12,13 +12,13 @@ import java.io.Serializable;
 /**
  * @brief Rappresenta un'aula dell'università che può essere prenotata.
  *
- * Un'aula è identificata dal suo codice, che è unico nell'archivio. 
- * Oltre al codice contiene il nome, l'edificio, il
- * piano e la capienza. I campi vuoti non vengono controllati qui, perché
- * nell'interfaccia il pulsante di conferma resta disattivato finché non sono
- * tutti compilati.
+ * Un'aula è identificata dal suo codice, che è unico nell'archivio. Oltre al
+ * codice contiene il nome, l'edificio, il piano e la capienza. Il pulsante di
+ * conferma resta disattivato finché i campi sono vuoti; qui si controlla che
+ * codice, nome ed edificio non contengano solo spazi.
  *
  * @invariant La capienza è sempre maggiore di zero.
+ * @invariant Codice, nome ed edificio non contengono solo spazi.
  */
 public class Aula implements Serializable {
 
@@ -58,7 +58,8 @@ public class Aula implements Serializable {
      * @param[in] edificio edificio in cui si trova l'aula
      * @param[in] piano piano in cui si trova l'aula
      * @param[in] capienza numero di posti, deve essere maggiore di zero
-     * @throws DatiNonValidiException se la capienza è minore o uguale a zero
+     * @throws DatiNonValidiException se la capienza è minore o uguale a zero o
+     * se codice, nome o edificio contengono solo spazi
      * @post L'aula ha i dati indicati.
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza) throws DatiNonValidiException {
@@ -108,29 +109,38 @@ public class Aula implements Serializable {
     /**
      * @brief Aggiorna tutti i dati dell'aula.
      *
-     * Prima controlla la capienza, poi assegna i valori. È final perché lo
-     * chiama il costruttore.
+     * Prima controlla capienza, codice, nome ed edificio, poi assegna i valori.
+     * È final perché lo chiama il costruttore.
      *
      * @param[in] codice nuovo codice dell'aula
      * @param[in] nome nuovo nome dell'aula
      * @param[in] edificio nuovo edificio
      * @param[in] piano nuovo piano
      * @param[in] capienza nuova capienza, deve essere maggiore di zero
-     * @throws DatiNonValidiException se la capienza è minore o uguale a zero
+     * @throws DatiNonValidiException se la capienza è minore o uguale a zero o
+     * se codice, nome o edificio contengono solo spazi
      * @post Se non viene lanciata l'eccezione l'aula ha i nuovi dati,
-     *       altrimenti resta com'era.
+     * altrimenti resta com'era.
      */
     final void aggiornaDati(String codice, String nome, String edificio, int piano, int capienza)
             throws DatiNonValidiException {
         if (capienza <= 0) {
             throw new DatiNonValidiException("La capienza deve essere un numero maggiore di zero.");
         }
+        if (codice.trim().isEmpty()) {
+            throw new DatiNonValidiException("Formato codice non valido, il campo codice non può contenere solo spazi");
+        }
+        if (nome.trim().isEmpty()) {
+            throw new DatiNonValidiException("Formato nome non valido, il campo nome non può contenere solo spazi");
+        }
+        if (edificio.trim().isEmpty()) {
+            throw new DatiNonValidiException("Formato edificio non valido, il campo edificio non può contenere solo spazi");
+        }
         this.codice = codice;
         this.nome = nome;
         this.edificio = edificio;
         this.piano = piano;
         this.capienza = capienza;
-
     }
 
     /**
@@ -169,7 +179,8 @@ public class Aula implements Serializable {
     }
 
     /**
-     * @brief Restituisce l'aula in forma leggibile, per tabelle e menu a tendina.
+     * @brief Restituisce l'aula in forma leggibile, per tabelle e menu a
+     * tendina.
      * @return il testo "codice - nome"
      */
     @Override
