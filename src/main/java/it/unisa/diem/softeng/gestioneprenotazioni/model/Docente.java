@@ -92,21 +92,27 @@ public class Docente implements Comparable<Docente>, Serializable {
     /**
      * @brief Aggiorna tutti i dati del docente.
      *
-     * Prima controlla che l'e-mail sia valida (vedi #controllaEmail) e solo
-     * dopo assegna i nuovi valori.
+     * Prima controlla che l'e-mail sia valida (vedi #controllaEmail) e
+     * assegna la nuova e-mail, poi verifica che nome e cognome non
+     * contengano cifre numeriche e li aggiorna.
      *
      * @param[in] email   nuova e-mail istituzionale del docente
      * @param[in] cognome nuovo cognome del docente
      * @param[in] nome    nuovo nome del docente
-     * @throws DatiNonValidiException se il formato dell'e-mail non è valido
-     * @post Se non viene lanciata l'eccezione il docente ha i nuovi dati,
-     *       altrimenti resta com'era.
+     * @throws DatiNonValidiException se il formato dell'e-mail non è valido,
+     *                                se il nome contiene numeri o se il
+     *                                cognome contiene numeri
+     * @post Se non viene lanciata alcuna eccezione il docente ha i nuovi dati;
+     *       in caso di eccezione su nome o cognome l'e-mail è già stata
+     *       aggiornata mentre i campi successivi restano invariati.
      */
     void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
+        if(nome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato nome non valido, il nome non può contenere numeri");
+        this.nome = nome;
+        if(cognome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato cognome non valido, il cognome non può contenere numeri");
+        this.cognome = cognome;
         controllaEmail(email);
         this.email = email;
-        this.nome = nome;
-        this.cognome = cognome;
     }
 
 
