@@ -72,7 +72,7 @@ public class PrenotazioniViewController implements Initializable {
     @FXML
     private TableColumn<Prenotazione, String> attivitaClm;
     @FXML
-    private TableColumn<Prenotazione, String> descrizioneClm;
+    private TableColumn<Prenotazione, String> denominazioneClm;
     @FXML
     private TableColumn<Prenotazione, String> ricorrenzaClm;
 
@@ -161,7 +161,7 @@ public class PrenotazioniViewController implements Initializable {
 
         attivitaClm.setCellValueFactory(new PropertyValueFactory("tipo"));
         
-        descrizioneClm.setCellValueFactory(new PropertyValueFactory("denominazione"));
+        denominazioneClm.setCellValueFactory(new PropertyValueFactory("denominazione"));
 
         ricorrenzaClm.setCellValueFactory(new PropertyValueFactory("dataTermine"));
 
