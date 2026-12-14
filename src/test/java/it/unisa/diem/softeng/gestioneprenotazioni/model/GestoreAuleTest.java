@@ -70,49 +70,48 @@ public class GestoreAuleTest {
         assertTrue(aule.contains(piccola));
     }
 
-    /**
+        /**
      * Test of cerca method, of class GestoreAule.
      */
     @Test
     public void testCerca() {
 
-        // ricerca per nome, senza distinguere maiuscole e minuscole
-        List<Aula> trovate = gestore.cerca("aula");
+        // tutti i criteri vuoti: restituisce tutte le aule
+        assertEquals(3, gestore.cerca("", "", 0).size());
+
+        // solo nome, senza distinguere maiuscole e minuscole
+        List<Aula> trovate = gestore.cerca("aula", "", 0);
         assertEquals(2, trovate.size());
         assertTrue(trovate.contains(magna));
         assertTrue(trovate.contains(piccola));
 
-        // ricerca per codice
-        trovate = gestore.cerca("l2");
+        // solo codice
+        trovate = gestore.cerca("", "l2", 0);
         assertEquals(1, trovate.size());
         assertTrue(trovate.contains(laboratorio));
 
-        // nessuna aula corrisponde
-        assertTrue(gestore.cerca("palestra").isEmpty());
-
-        // testo vuoto: restituisce tutte le aule
-        assertEquals(3, gestore.cerca("").size());
-    }
-
-    /**
-     * Test of cercaPerCapienza method, of class GestoreAule.
-     */
-    @Test
-    public void testCercaPerCapienza() {
-
-        // capienza minima uguale a quella di un'aula: l'aula è inclusa
-        List<Aula> trovate = gestore.cercaPerCapienza(40);
+        // solo capienza: un'aula con capienza uguale al minimo è inclusa
+        trovate = gestore.cerca("", "", 40);
         assertEquals(2, trovate.size());
         assertTrue(trovate.contains(magna));
         assertTrue(trovate.contains(laboratorio));
 
-        // solo l'aula magna ha almeno 100 posti
-        trovate = gestore.cercaPerCapienza(100);
+        // nome e capienza insieme: devono valere entrambi
+        trovate = gestore.cerca("aula", "", 100);
         assertEquals(1, trovate.size());
         assertTrue(trovate.contains(magna));
 
-        // nessuna aula ha così tanti posti
-        assertTrue(gestore.cercaPerCapienza(500).isEmpty());
+        // codice e nome insieme: P3 è "Aula Piccola", non "Magna"
+        assertTrue(gestore.cerca("magna", "p3", 0).isEmpty());
+
+        // tutti e tre i criteri insieme
+        trovate = gestore.cerca("piccola", "p", 30);
+        assertEquals(1, trovate.size());
+        assertTrue(trovate.contains(piccola));
+
+        // nessuna aula corrisponde
+        assertTrue(gestore.cerca("palestra", "", 0).isEmpty());
+        assertTrue(gestore.cerca("", "", 500).isEmpty());
     }
 
     /**
