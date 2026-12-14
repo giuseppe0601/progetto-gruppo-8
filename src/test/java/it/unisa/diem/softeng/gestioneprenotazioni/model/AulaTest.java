@@ -91,19 +91,22 @@ public class AulaTest {
         // capienza zero o negativa: deve lanciare l'eccezione
         assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("P3", "Aula Zero", "Edificio G", 1, 0));
         assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("P3", "Aula Zero", "Edificio G", 1, -5));
-        
-        //campo vuoto
-        assertThrows(DatiNonValidiException.class, () -> new Aula("   ", "Aula", "Edificio E", 0, 30));
-        assertThrows(DatiNonValidiException.class, () -> new Aula("P9", "  ", "Edificio E", 0, 30));
-        assertThrows(DatiNonValidiException.class, () -> new Aula("P9", "Aula", " ", 0, 30));
 
-        // dopo l'errore l'aula deve essere rimasta com'era
+        // codice, nome o edificio con soli spazi: deve lanciare l'eccezione
+        assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("   ", "Aula", "Edificio G", 1, 30));
+        assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("P3", "  ", "Edificio G", 1, 30));
+        assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("P3", "Aula", " ", 1, 30));
+
+        // dopo gli errori l'aula deve essere rimasta com'era
         assertEquals("P2", aula.getCodice());
         assertEquals("Aula Piccola", aula.getNome());
+        assertEquals("Edificio F", aula.getEdificio());
+        assertEquals(2, aula.getPiano());
         assertEquals(40, aula.getCapienza());
 
-        // anche il costruttore rifiuta una capienza non valida
+        // anche il costruttore rifiuta dati non validi, perché usa aggiornaDati
         assertThrows(DatiNonValidiException.class, () -> new Aula("P4", "Aula Errata", "Edificio E", 0, 0));
+        assertThrows(DatiNonValidiException.class, () -> new Aula("   ", "Aula", "Edificio E", 0, 30));
     }
 
     /**

@@ -44,9 +44,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
  *
  * Mostra le prenotazioni in una tabella che si può filtrare per aula e per
  * docente. Da qui si cercano le aule libere in un giorno e in una fascia
- * oraria, e con il form si inserisce una prenotazione singola o settimanale.
- * Il lavoro sui dati lo fa GestorePrenotazioni; dopo ogni modifica la scheda
- * salva l'archivio.
+ * oraria, e con il form si inserisce una prenotazione singola o settimanale. Il
+ * lavoro sui dati lo fa GestorePrenotazioni; dopo ogni modifica la scheda salva
+ * l'archivio.
  */
 public class PrenotazioniViewController implements Initializable {
 
@@ -120,25 +120,36 @@ public class PrenotazioniViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
-    /** @brief Lista mostrata nella tabella. */
+    /**
+     * @brief Lista mostrata nella tabella.
+     */
     private ObservableList<Prenotazione> prenotazioniList;
 
-    /** @brief Gestore delle operazioni sulle prenotazioni. */
+    /**
+     * @brief Gestore delle operazioni sulle prenotazioni.
+     */
     private GestorePrenotazioni gestorePrenotazioni;
-    /** @brief Archivio da salvare dopo ogni modifica; da qui si leggono anche aule e docenti. */
+    /**
+     * @brief Archivio da salvare dopo ogni modifica; da qui si leggono anche
+     * aule e docenti.
+     */
     private Archivio archivio;
-    /** @brief Oggetto che salva l'archivio su file. */
+    /**
+     * @brief Oggetto che salva l'archivio su file.
+     */
     private PersistenzaArchivio persistenza;
 
-    /** @brief Vero mentre il form è aperto per inserire una nuova prenotazione. */
+    /**
+     * @brief Vero mentre il form è aperto per inserire una nuova prenotazione.
+     */
     private BooleanProperty staInserendoProperty;
 
     /**
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
      *
-     * Collega le colonne agli attributi di Prenotazione, imposta i binding che
-     * attivano e disattivano pulsanti e campi, e registra i listener dei filtri e
-     * della lista delle aule libere. Il gestore qui non c'è ancora: arriva dopo, con #inizializza.
+     * Collega la tabella alla lista, imposta i binding di pulsanti e campi e
+     * registra i listener dei filtri e della lista delle aule libere. Il
+     * gestore qui non c'è ancora: arriva dopo, con #inizializza.
      *
      * @param[in] url non usato
      * @param[in] rb non usato
@@ -146,11 +157,26 @@ public class PrenotazioniViewController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
+        configuraTabella();
+
+        configuraBinding();
+
+        configuraFiltri();
+
+        configuraAuleLibere();
+
+    }
+
+    /**
+     * @brief Collega la tabella alla lista e le colonne agli attributi di
+     * Prenotazione.
+     */
+    private void configuraTabella() {
+
         prenotazioniList = FXCollections.observableArrayList();
 
         prenotazioniTable.setItems(prenotazioniList);
 
-        //gestione delle colonne
         dataClm.setCellValueFactory(new PropertyValueFactory("data"));
 
         orarioClm.setCellValueFactory(new PropertyValueFactory("orario"));
@@ -160,13 +186,21 @@ public class PrenotazioniViewController implements Initializable {
         docenteClm.setCellValueFactory(new PropertyValueFactory("docente"));
 
         attivitaClm.setCellValueFactory(new PropertyValueFactory("tipo"));
-        
+
         denominazioneClm.setCellValueFactory(new PropertyValueFactory("denominazione"));
 
         ricorrenzaClm.setCellValueFactory(new PropertyValueFactory("dataTermine"));
 
         //valori fissi del tipo di attività
         tipoCBox.getItems().setAll(TipoAttivita.values());
+
+    }
+
+    /**
+     * @brief Imposta i binding che attivano e disattivano pulsanti, tabella e
+     * campi in base allo stato della scheda.
+     */
+    private void configuraBinding() {
 
         //stato dei campi
         staInserendoProperty = new SimpleBooleanProperty(false);
@@ -218,20 +252,37 @@ public class PrenotazioniViewController implements Initializable {
         ricorrenteCheck.disableProperty().bind(staInserendoProperty.not());
 
         //data di termine attiva solo se la prenotazione è settimanale
-        dataTerminePicker.disableProperty().bind(staInserendoProperty.not().or(ricorrenteCheck.selectedProperty().not()));
+        dataTerminePicker.disableProperty().bind(staInserendoProperty.not()
+                .or(ricorrenteCheck.selectedProperty().not()));
 
-        //filtri: la tabella si aggiorna appena si sceglie un'aula o un docente
+    }
+
+    /**
+     * @brief Aggiorna la tabella appena si sceglie un'aula o un docente nei
+     * filtri.
+     */
+    private void configuraFiltri() {
+
         cercaAulaCBox.valueProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
         cercaDocenteCBox.valueProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
-        //scegliendo un'aula libera, la si imposta nei campi della prenotazione
+    }
+
+    /**
+     * @brief Quando si sceglie un'aula libera, copia aula, data e orario della
+     * ricerca nei campi della nuova prenotazione.
+     *
+     * La copia avviene solo durante l'inserimento.
+     */
+    private void configuraAuleLibere() {
+
         auleLibereList.getSelectionModel().selectedItemProperty().addListener((obs, vecchia, nuova) -> {
             if (nuova != null && staInserendoProperty.get()) {
                 aulaCBox.setValue(nuova);
-                dataPicker.setValue(cercaDataPicker.valueProperty().getValue());
-                oraInizioField.setText(cercaOraInizioField.textProperty().getValue());
-                oraFineField.setText(cercaOraFineField.textProperty().getValue());
+                dataPicker.setValue(cercaDataPicker.getValue());
+                oraInizioField.setText(cercaOraInizioField.getText());
+                oraFineField.setText(cercaOraFineField.getText());
             }
         });
 
@@ -259,7 +310,7 @@ public class PrenotazioniViewController implements Initializable {
 
     /**
      * @brief Ricarica i menu a tendina di aule e docenti e la tabella,
-     *        applicando i filtri scelti.
+     * applicando i filtri scelti.
      *
      * MainViewController lo chiama anche ogni volta che si apre la scheda, così
      * compaiono le aule e i docenti appena inseriti nelle altre schede.
@@ -312,8 +363,8 @@ public class PrenotazioniViewController implements Initializable {
     /**
      * @brief Elimina la prenotazione selezionata dopo la conferma dell'utente.
      *
-     * Se la prenotazione è singola chiede una conferma. Se fa parte di una serie
-     * chiede se eliminare solo questa occorrenza o anche le successive
+     * Se la prenotazione è singola chiede una conferma. Se fa parte di una
+     * serie chiede se eliminare solo questa occorrenza o anche le successive
      * (vedi Avvisi#sceltaSerie e GestorePrenotazioni#eliminaSerieDa).
      *
      * @param[in] event evento del pulsante Elimina
@@ -354,7 +405,7 @@ public class PrenotazioniViewController implements Initializable {
         int eliminate = gestorePrenotazioni.eliminaSerieDa(p);
         salvaArchivio();
         aggiorna();
-        
+
         Avvisi.informazione("Eliminate " + eliminate + " prenotazioni della serie.");
 
     }

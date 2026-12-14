@@ -120,9 +120,9 @@ public class AuleViewController implements Initializable {
     /**
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
      *
-     * Collega le colonne agli attributi di Aula, imposta i binding che attivano
-     * e disattivano pulsanti e campi, e registra i listener della ricerca. Il
-     * gestore qui non c'è ancora: arriva dopo, con #inizializza.
+     * Collega la tabella alla lista, imposta i binding di pulsanti e campi e
+     * registra i listener della ricerca. Il gestore qui non c'è ancora: arriva
+     * dopo, con #inizializza.
      *
      * @param[in] url non usato
      * @param[in] rb non usato
@@ -130,11 +130,23 @@ public class AuleViewController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
+        configuraTabella();
+
+        configuraBinding();
+
+        configuraRicerca();
+
+    }
+
+    /**
+     * @brief Collega la tabella alla lista e le colonne agli attributi di Aula.
+     */
+    private void configuraTabella() {
+
         auleList = FXCollections.observableArrayList();
 
         auleTable.setItems(auleList);
 
-        //gestione delle colonne
         codiceClm.setCellValueFactory(new PropertyValueFactory("codice"));
 
         nomeClm.setCellValueFactory(new PropertyValueFactory("nome"));
@@ -145,7 +157,15 @@ public class AuleViewController implements Initializable {
 
         capienzaClm.setCellValueFactory(new PropertyValueFactory("capienza"));
 
-        //stato del form
+    }
+
+    /**
+     * @brief Imposta i binding che attivano e disattivano pulsanti, tabella e
+     * campi in base allo stato della scheda.
+     */
+    private void configuraBinding() {
+
+        //stato dei campi laterali
         staInserendoProperty = new SimpleBooleanProperty(false);
 
         staModificandoProperty = new SimpleBooleanProperty(false);
@@ -171,10 +191,10 @@ public class AuleViewController implements Initializable {
 
         annullaButton.disableProperty().bind(formApertoBinding.not());
 
-        //tabella bloccata mentre si compila il form
+        //tabella bloccata mentre si compilano i campi
         auleTable.disableProperty().bind(formApertoBinding);
 
-        //campi del form attivi solo con il form aperto
+        //campi attivi solo durante inserimento o modifica
         codiceField.disableProperty().bind(formApertoBinding.not());
 
         nomeField.disableProperty().bind(formApertoBinding.not());
@@ -185,7 +205,13 @@ public class AuleViewController implements Initializable {
 
         capienzaField.disableProperty().bind(formApertoBinding.not());
 
-        //ricerca: la tabella si aggiorna a ogni carattere scritto
+    }
+
+    /**
+     * @brief Aggiorna la tabella a ogni carattere scritto nei campi di ricerca.
+     */
+    private void configuraRicerca() {
+
         cercaNomeField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
 
         cercaCodiceField.textProperty().addListener((obs, vecchio, nuovo) -> aggiorna());
@@ -219,7 +245,7 @@ public class AuleViewController implements Initializable {
      *
      * Legge nome, codice e capienza minima dai campi di ricerca e mostra le
      * aule che rispettano tutti i criteri compilati, usando GestoreAule#cerca.
-     * Con tutti i campi vuoti la tabella mostra tutte le aule. Se la capienza 
+     * Con tutti i campi vuoti la tabella mostra tutte le aule. Se la capienza
      * inserita non è un numero, la tabella resta vuota.
      *
      * @post auleList contiene le aule che rispettano i criteri di ricerca.
@@ -325,7 +351,7 @@ public class AuleViewController implements Initializable {
 
         gestoreAule.elimina(a);
 
-        saveArchivio();
+        salvaArchivio();
 
         aggiorna();
 
@@ -369,7 +395,7 @@ public class AuleViewController implements Initializable {
             }
 
             //si arriva qui solo se l'operazione è riuscita
-            saveArchivio();
+            salvaArchivio();
 
             chiudiForm();
 
@@ -391,7 +417,7 @@ public class AuleViewController implements Initializable {
     private void annullaAula(ActionEvent event) {
 
         auleTable.getSelectionModel().clearSelection();
-        
+
         chiudiForm();
 
     }
@@ -401,7 +427,7 @@ public class AuleViewController implements Initializable {
      *
      * Se il salvataggio non riesce mostra un messaggio di errore.
      */
-    private void saveArchivio() {
+    private void salvaArchivio() {
 
         try {
             persistenza.salva(archivio);
