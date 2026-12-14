@@ -21,9 +21,9 @@ import java.time.LocalTime;
  * Una volta creata non si modifica.
  *
  * @invariant L'ora di fine è successiva all'ora di inizio.
+ * @invariant La denominazione non contiene solo spazi.
  * @invariant Se la prenotazione è ricorrente (vedi #isRicorrente), la data di
- *            termine non è precedente alla data; altrimenti la data di
- *            termine è null.
+ * termine non è precedente alla data; altrimenti la data di termine è null.
  */
 public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
@@ -68,7 +68,8 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     private final LocalTime oraFine;
 
     /**
-     * @brief Identificativo della serie, #NESSUNA_SERIE se la prenotazione è singola.
+     * @brief Identificativo della serie, #NESSUNA_SERIE se la prenotazione è
+     * singola.
      */
     private final int idSerie;
 
@@ -80,18 +81,18 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     /**
      * @brief Crea una prenotazione singola, non ricorrente.
      *
-     * Richiama il secondo costruttore con idSerie uguale a #NESSUNA_SERIE,
-     * così i controlli sono scritti una volta sola.
+     * Richiama il secondo costruttore con idSerie uguale a #NESSUNA_SERIE, così
+     * i controlli sono scritti una volta sola.
      *
      * @param[in] aula aula prenotata
      * @param[in] docente docente responsabile
      * @param[in] tipo tipo di attività
-     * @param[in] denominazione nome dell'attività
+     * @param[in] denominazione nome dell'attività, non solo spazi
      * @param[in] data giorno della prenotazione
      * @param[in] oraInizio ora di inizio
      * @param[in] oraFine ora di fine, successiva a oraInizio
      * @throws DatiNonValidiException se l'ora di fine non è dopo l'ora di
-     * inizio
+     * inizio, oppure se la denominazione contiene solo spazi
      * @post La prenotazione non è ricorrente (vedi #isRicorrente).
      */
     public Prenotazione(Aula aula, Docente docente, TipoAttivita tipo, String denominazione,
@@ -107,14 +108,16 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @param[in] aula aula prenotata
      * @param[in] docente docente responsabile
      * @param[in] tipo tipo di attività
-     * @param[in] denominazione nome dell'attività
+     * @param[in] denominazione nome dell'attività, non solo spazi
      * @param[in] data giorno della prenotazione
      * @param[in] oraInizio ora di inizio
      * @param[in] oraFine ora di fine, successiva a oraInizio
-     * @param[in] idSerie identificativo della serie, #NESSUNA_SERIE se è singola
+     * @param[in] idSerie identificativo della serie, #NESSUNA_SERIE se è
+     * singola
      * @param[in] dataTermine ultimo giorno della serie, ignorata se è singola
      * @throws DatiNonValidiException se l'ora di fine non è dopo l'ora di
-     * inizio, oppure se la data di termine è prima della data di inizio
+     * inizio, se la data di termine è prima della data di inizio, oppure se la
+     * denominazione contiene solo spazi
      * @pre Se idSerie è diverso da #NESSUNA_SERIE, dataTermine non è null.
      * @post Se la prenotazione è singola, la data di termine è null.
      */
@@ -128,6 +131,10 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
         if (idSerie != NESSUNA_SERIE && dataTermine.isBefore(data)) {
             throw new DatiNonValidiException("La data di termine deve essere uguale o successiva alla data iniziale.");
+        }
+
+        if (denominazione.trim().isEmpty()) {
+            throw new DatiNonValidiException("Formato denominazione non valido, il campo denominazione non può contenere solo spazi");
         }
 
         this.aula = aula;
@@ -251,8 +258,8 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @brief Controlla se la prenotazione occupa una certa fascia oraria.
      *
      * Due fasce si sovrappongono quando sono nello stesso giorno e ciascuna
-     * inizia prima che l'altra finisca: 9-11 e 11-13 non si sovrappongono.
-     * Si usa anche nella ricerca delle aule libere.
+     * inizia prima che l'altra finisca: 9-11 e 11-13 non si sovrappongono. Si
+     * usa anche nella ricerca delle aule libere.
      *
      * @param[in] altraData giorno da controllare
      * @param[in] inizio ora di inizio della fascia
