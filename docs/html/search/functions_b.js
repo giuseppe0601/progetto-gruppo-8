@@ -1,0 +1,5 @@
+var searchData=
+[
+  ['persistenzaexception_0',['PersistenzaException',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1exception_1_1_persistenza_exception.html#afbdcd41cef5d5a8021c32fdd518aa2ab',1,'it::unisa::diem::softeng::gestioneprenotazioni::exception::PersistenzaException']]],
+  ['prenotazione_1',['Prenotazione',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1model_1_1_prenotazione.html#a601ae377658574201aacebc745302d8c',1,'it.unisa.diem.softeng.gestioneprenotazioni.model.Prenotazione.Prenotazione(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine)'],['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1model_1_1_prenotazione.html#a490d6ba142ee945721ffd986ec19a4da',1,'it.unisa.diem.softeng.gestioneprenotazioni.model.Prenotazione.Prenotazione(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine, int idSerie, LocalDate dataTermine)']]]
+];

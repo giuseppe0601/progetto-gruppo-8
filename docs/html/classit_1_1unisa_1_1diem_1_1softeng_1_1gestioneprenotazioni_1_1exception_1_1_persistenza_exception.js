@@ -1,0 +1,4 @@
+var classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1exception_1_1_persistenza_exception =
+[
+    [ "PersistenzaException", "classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1exception_1_1_persistenza_exception.html#afbdcd41cef5d5a8021c32fdd518aa2ab", null ]
+];

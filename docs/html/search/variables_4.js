@@ -1,0 +1,6 @@
+var searchData=
+[
+  ['gestoreaule_0',['gestoreAule',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1controller_1_1_aule_view_controller.html#aa03b6ce0555f1e49a3dc8e495978da3e',1,'it::unisa::diem::softeng::gestioneprenotazioni::controller::AuleViewController']]],
+  ['gestoredocenti_1',['gestoreDocenti',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1controller_1_1_docenti_view_controller.html#a69a7ac2880e20405fd4bf580c3482ca4',1,'it::unisa::diem::softeng::gestioneprenotazioni::controller::DocentiViewController']]],
+  ['gestoreprenotazioni_2',['gestorePrenotazioni',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1controller_1_1_prenotazioni_view_controller.html#ace40204430f759d4f19dbdd7a4f6a9ff',1,'it.unisa.diem.softeng.gestioneprenotazioni.controller.PrenotazioniViewController.gestorePrenotazioni'],['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1model_1_1_gestore_aule.html#a2c405cb6458f5e352770a321331a7ebf',1,'it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreAule.gestorePrenotazioni'],['../classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1model_1_1_gestore_docenti.html#adbc2c6faa04241161ad9858c176f7233',1,'it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreDocenti.gestorePrenotazioni']]]
+];

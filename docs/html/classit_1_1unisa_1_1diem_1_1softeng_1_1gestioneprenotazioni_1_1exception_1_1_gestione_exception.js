@@ -1,0 +1,4 @@
+var classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1exception_1_1_gestione_exception =
+[
+    [ "GestioneException", "classit_1_1unisa_1_1diem_1_1softeng_1_1gestioneprenotazioni_1_1exception_1_1_gestione_exception.html#aee58c9b7308e65de63d0f5ea3bb2955c", null ]
+];
