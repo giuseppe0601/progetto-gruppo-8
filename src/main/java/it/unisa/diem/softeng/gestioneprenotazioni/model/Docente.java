@@ -108,8 +108,8 @@ public class Docente implements Comparable<Docente>, Serializable {
      */
     void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
         if(nome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato nome non valido, il nome non può contenere numeri");
-        this.nome = nome;
         if(cognome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato cognome non valido, il cognome non può contenere numeri");
+        this.nome = nome;
         this.cognome = cognome;
         controllaEmail(email);
         this.email = email;
