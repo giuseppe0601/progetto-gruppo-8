@@ -251,6 +251,10 @@ public class PrenotazioneTest {
         // serie con data di termine prima della data iniziale
         assertThrows(DatiNonValidiException.class, () -> new Prenotazione(aula, docente, TipoAttivita.LEZIONE,
                 "Analisi 1", data, LocalTime.of(9, 0), LocalTime.of(11, 0), 1, data.minusDays(1)));
+
+        // denominazione con soli spazi
+        assertThrows(DatiNonValidiException.class, () -> new Prenotazione(aula, docente, TipoAttivita.LEZIONE,
+                "   ", data, LocalTime.of(9, 0), LocalTime.of(11, 0)));
     }
 
 }
