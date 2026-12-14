@@ -309,7 +309,7 @@ public class AuleViewController implements Initializable {
         Aula a = auleTable.getSelectionModel().getSelectedItem();
         int numPrenotazioniFuture = gestoreAule.contaPrenotazioniFuture(a);
 
-        String messaggio = "Eliminare l'aula " + a.getCodice() + "?";
+        String messaggio = "Eliminare l'aula " + a.getCodice() + " - " + a.getNome() + "?";
 
         //avvisa solo se ci sono prenotazioni future da cancellare
         if (numPrenotazioniFuture == 1) {
