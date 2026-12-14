@@ -50,7 +50,7 @@
                         <TableColumn fx:id="aulaClm" prefWidth="90.0" text="Aula" />
                         <TableColumn fx:id="docenteClm" prefWidth="130.0" text="Docente" />
                         <TableColumn fx:id="attivitaClm" prefWidth="120.0" text="Tipo attività" />
-                  <TableColumn fx:id="descrizioneClm" prefWidth="120.0" text="Descrizione" />
+                  <TableColumn fx:id="denominazioneClm" prefWidth="120.0" text="Denominazione" />
                         <TableColumn fx:id="ricorrenzaClm" prefWidth="90.0" text="Fino al" />
                     </columns>
                     <columnResizePolicy>
@@ -157,7 +157,7 @@
                         <Label text="Tipo:" GridPane.columnIndex="0" GridPane.rowIndex="5" />
                         <ComboBox fx:id="tipoCBox" maxWidth="Infinity" promptText="Scegli il tipo" GridPane.columnIndex="1" GridPane.rowIndex="5" />
  
-                        <Label text="Descrizione:" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                        <Label text="Denominazione:" GridPane.columnIndex="0" GridPane.rowIndex="6" />
                         <TextField fx:id="attivitaField" promptText="Es. Analisi 1" GridPane.columnIndex="1" GridPane.rowIndex="6" />
                     </children>
                 </GridPane>
