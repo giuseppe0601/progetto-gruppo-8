@@ -110,12 +110,12 @@ public class Docente implements Comparable<Docente>, Serializable {
      */
     void aggiornaDati(String email, String cognome, String nome) throws DatiNonValidiException{
         if(nome.trim().isEmpty()) throw new DatiNonValidiException("Formato nome non valido, il campo nome non può essere vuoto");
-        if(cognome.trim().isEmpty()) throw new DatiNonValidiException("Formato cognome non valido, il campo cognome non può contenere solo spazi");
+        if(cognome.trim().isEmpty()) throw new DatiNonValidiException("Formato cognome non valido, il campo cognome non può essere vuoto");
         if(nome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato nome non valido, il nome non può contenere numeri");
         if(cognome.matches(".*\\d.*")) throw new DatiNonValidiException("Formato cognome non valido, il cognome non può contenere numeri");
+        controllaEmail(email);
         this.nome = nome;
         this.cognome = cognome;
-        controllaEmail(email);
         this.email = email;
     }
 
