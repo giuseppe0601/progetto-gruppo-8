@@ -20,8 +20,8 @@ import javafx.scene.control.Tab;
 /**
  * @brief Controller della finestra principale (vista MainView.fxml).
  *
- * La finestra contiene tre schede: Docenti, Aule e Prenotazioni. Ogni scheda
- * ha il suo controller (DocentiViewController, AuleViewController,
+ * La finestra contiene tre schede: Docenti, Aule e Prenotazioni. Ogni scheda ha
+ * il suo controller (DocentiViewController, AuleViewController,
  * PrenotazioniViewController); questo controller riceve dal Main gli oggetti
  * del model e li passa a ciascuna scheda.
  */
@@ -41,8 +41,8 @@ public class MainViewController implements Initializable {
     private PrenotazioniViewController prenotazioniViewController;
 
     /**
-     * @brief Chiamato da JavaFX dopo il caricamento della vista; qui non
-     *        serve preparare nulla.
+     * @brief Chiamato da JavaFX dopo il caricamento della vista; qui non serve
+     * preparare nulla.
      * @param[in] url non usato
      * @param[in] rb non usato
      */
@@ -54,14 +54,16 @@ public class MainViewController implements Initializable {
      * @brief Passa gli oggetti del model ai controller delle tre schede.
      *
      * Fa anche in modo che la scheda Prenotazioni si ricarichi ogni volta che
-     * la si apre: così trova le aule e i docenti appena inseriti nelle altre schede.
+     * la si apre: così trova le aule e i docenti appena inseriti nelle altre
+     * schede.
      *
      * @param[in] gestoreDocenti il gestore dei docenti
      * @param[in] gestoreAule il gestore delle aule
      * @param[in] gestorePrenotazioni il gestore delle prenotazioni
      * @param[in] archivio l'archivio da salvare dopo ogni modifica
      * @param[in] persistenza l'oggetto che salva l'archivio su file
-     * @pre Va chiamato una volta dal Main, subito dopo il caricamento di MainView.fxml.
+     * @pre Va chiamato una volta dal Main, subito dopo il caricamento di
+     * MainView.fxml.
      */
     public void inizializza(GestoreDocenti gestoreDocenti,
             GestoreAule gestoreAule,
@@ -75,7 +77,7 @@ public class MainViewController implements Initializable {
             auleViewController.inizializza(gestoreAule, archivio, persistenza);
         }
         if (prenotazioniViewController != null) {
-            prenotazioniViewController.inizializza(gestorePrenotazioni, archivio, persistenza);
+            prenotazioniViewController.inizializza(gestorePrenotazioni, gestoreAule, gestoreDocenti, archivio, persistenza);
             // Quando si apre la scheda Prenotazioni, ricarica aule, docenti e prenotazioni
             prenotazioniTab.setOnSelectionChanged(e -> {
                 if (prenotazioniTab.isSelected()) {

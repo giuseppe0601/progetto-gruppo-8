@@ -11,6 +11,8 @@ import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Aula;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Docente;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreAule;
+import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreDocenti;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.GestorePrenotazioni;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.PersistenzaArchivio;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Prenotazione;
@@ -45,8 +47,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
  * Mostra le prenotazioni in una tabella che si può filtrare per aula e per
  * docente. Da qui si cercano le aule libere in un giorno e in una fascia
  * oraria, e con il form si inserisce una prenotazione singola o settimanale. Il
- * lavoro sui dati lo fa GestorePrenotazioni; dopo ogni modifica la scheda salva
- * l'archivio.
+ * lavoro sui dati lo fa GestorePrenotazioni; le liste di aule e docenti per i
+ * menu a tendina arrivano da GestoreAule e GestoreDocenti. Dopo ogni modifica
+ * la scheda salva l'archivio.
  */
 public class PrenotazioniViewController implements Initializable {
 
@@ -130,8 +133,16 @@ public class PrenotazioniViewController implements Initializable {
      */
     private GestorePrenotazioni gestorePrenotazioni;
     /**
-     * @brief Archivio da salvare dopo ogni modifica; da qui si leggono anche
-     * aule e docenti.
+     * @brief Gestore delle aule, usato per leggere le aule dei menu a tendina.
+     */
+    private GestoreAule gestoreAule;
+    /**
+     * @brief Gestore dei docenti, usato per leggere i docenti dei menu a
+     * tendina.
+     */
+    private GestoreDocenti gestoreDocenti;
+    /**
+     * @brief Archivio da salvare dopo ogni modifica.
      */
     private Archivio archivio;
     /**
@@ -294,13 +305,20 @@ public class PrenotazioniViewController implements Initializable {
      * Viene chiamato da MainViewController dopo il caricamento della scheda.
      *
      * @param[in] gestorePrenotazioni gestore delle prenotazioni
+     * @param[in] gestoreAule gestore delle aule, da cui si leggono le aule dei
+     * menu
+     * @param[in] gestoreDocenti gestore dei docenti, da cui si leggono i
+     * docenti dei menu
      * @param[in] archivio archivio da salvare dopo ogni modifica
      * @param[in] persistenza oggetto che salva l'archivio su file
      * @pre Va chiamato una volta, subito dopo il caricamento della vista.
      */
-    public void inizializza(GestorePrenotazioni gestorePrenotazioni, Archivio archivio, PersistenzaArchivio persistenza) {
+    public void inizializza(GestorePrenotazioni gestorePrenotazioni, GestoreAule gestoreAule,
+            GestoreDocenti gestoreDocenti, Archivio archivio, PersistenzaArchivio persistenza) {
 
         this.gestorePrenotazioni = gestorePrenotazioni;
+        this.gestoreAule = gestoreAule;
+        this.gestoreDocenti = gestoreDocenti;
         this.archivio = archivio;
         this.persistenza = persistenza;
 
@@ -319,10 +337,10 @@ public class PrenotazioniViewController implements Initializable {
      */
     public void aggiorna() {
 
-        cercaAulaCBox.getItems().setAll(archivio.getAule());
-        cercaDocenteCBox.getItems().setAll(archivio.getDocenti());
-        aulaCBox.getItems().setAll(archivio.getAule());
-        docenteCBox.getItems().setAll(archivio.getDocenti());
+        cercaAulaCBox.getItems().setAll(gestoreAule.getAule());
+        cercaDocenteCBox.getItems().setAll(gestoreDocenti.getDocenti());
+        aulaCBox.getItems().setAll(gestoreAule.getAule());
+        docenteCBox.getItems().setAll(gestoreDocenti.getDocenti());
         prenotazioniList.setAll(gestorePrenotazioni.filtra(cercaAulaCBox.getValue(), cercaDocenteCBox.getValue()));
 
     }
