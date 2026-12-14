@@ -6,24 +6,14 @@
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
-import it.unisa.diem.softeng.gestioneprenotazioni.exception.DatiNonValidiException;
-import it.unisa.diem.softeng.gestioneprenotazioni.exception.ElementoDuplicatoException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.GestioneException;
 import it.unisa.diem.softeng.gestioneprenotazioni.exception.PersistenzaException;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Archivio;
-import it.unisa.diem.softeng.gestioneprenotazioni.model.Aula;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.Docente;
-import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreAule;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.GestoreDocenti;
-import it.unisa.diem.softeng.gestioneprenotazioni.model.GestorePrenotazioni;
 import it.unisa.diem.softeng.gestioneprenotazioni.model.PersistenzaArchivio;
-import it.unisa.diem.softeng.gestioneprenotazioni.model.Prenotazione;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.ResourceBundle;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -38,16 +28,13 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.control.cell.TextFieldTableCell;
-import javafx.scene.layout.VBox;
 
 /**
  * @brief Controller della scheda Docenti (vista DocentiView.fxml).
  *
- * Mostra i docenti in ordine alfabetico, li cerca per cognome o e-mail e,
- * con il form laterale, permette di inserirli, modificarli ed eliminarli.
- * Il lavoro sui dati lo fa GestoreDocenti; dopo ogni modifica la scheda salva
- * l'archivio.
+ * Mostra i docenti in ordine alfabetico, li cerca per cognome o e-mail e, con
+ * il form laterale, permette di inserirli, modificarli ed eliminarli. Il lavoro
+ * sui dati lo fa GestoreDocenti; dopo ogni modifica la scheda salva l'archivio.
  */
 public class DocentiViewController implements Initializable {
 
@@ -80,26 +67,36 @@ public class DocentiViewController implements Initializable {
     @FXML
     private Button annullaButton;
 
-    /** @brief Gestore delle operazioni sui docenti. */
+    /**
+     * @brief Gestore delle operazioni sui docenti.
+     */
     private GestoreDocenti gestoreDocenti;
-    /** @brief Archivio da salvare dopo ogni modifica. */
+    /**
+     * @brief Archivio da salvare dopo ogni modifica.
+     */
     private Archivio archivio;
-    /** @brief Oggetto che salva l'archivio su file. */
+    /**
+     * @brief Oggetto che salva l'archivio su file.
+     */
     private PersistenzaArchivio persistenza;
 
-    /** @brief Lista mostrata nella tabella. */
+    /**
+     * @brief Lista mostrata nella tabella.
+     */
     private ObservableList<Docente> docentiList;
 
-    /** @brief Docente che si sta modificando, null se il form non è in modifica. */
+    /**
+     * @brief Docente che si sta modificando, null se il form non è in modifica.
+     */
     private Docente docenteInModifica;
 
     /**
      * @brief Vero mentre il form è aperto per inserire un nuovo docente.
      *
-     * Diventa true quando si preme "Nuovo docente" e torna false quando il
-     * form si chiude.
+     * Diventa true quando si preme "Nuovo docente" e torna false quando il form
+     * si chiude.
      */
-    BooleanProperty staInserendoProperty;
+    private BooleanProperty staInserendoProperty;
 
     /**
      * @brief Vero mentre il form è aperto per modificare un docente esistente.
@@ -107,10 +104,12 @@ public class DocentiViewController implements Initializable {
      * Diventa true quando si preme "Modifica" e torna false quando il form si
      * chiude.
      */
-    BooleanProperty staModificandoProperty;
+    private BooleanProperty staModificandoProperty;
 
-    /** @brief Vero quando nessun docente è selezionato nella tabella. */
-    BooleanProperty isNotSelezionato;
+    /**
+     * @brief Vero quando nessun docente è selezionato nella tabella.
+     */
+    private BooleanProperty isNotSelezionato;
 
     /**
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
@@ -246,8 +245,9 @@ public class DocentiViewController implements Initializable {
     /**
      * @brief Elimina il docente selezionato dopo la conferma dell'utente.
      *
-     * Insieme al docente vengono eliminate le sue prenotazioni future: il messaggio
-     * di conferma dice quante sono (vedi GestoreDocenti#contaPrenotazioniFuture).
+     * Insieme al docente vengono eliminate le sue prenotazioni future: il
+     * messaggio di conferma dice quante sono (vedi
+     * GestoreDocenti#contaPrenotazioniFuture).
      *
      * @param[in] event evento del pulsante Elimina
      * @pre Un docente è selezionato nella tabella.
@@ -308,17 +308,9 @@ public class DocentiViewController implements Initializable {
      */
     public void aggiorna() {
 
-        String ricerca = cercaField.getText();
-
-        // Ricerca per nome
-        if (!ricerca.isEmpty()) {
-            docentiList.setAll(gestoreDocenti.cerca(ricerca));
-            return;
-        }
-
-        // Nessuna ricerca: mostra tutte le aule
-        docentiList.setAll(gestoreDocenti.getDocenti());
-
+        // Cerca il testo in cognome ed email
+        docentiList.setAll(gestoreDocenti.cerca(cercaField.getText().trim()));
+        
     }
 
     /**
@@ -370,7 +362,7 @@ public class DocentiViewController implements Initializable {
             aggiorna();
 
         } catch (GestioneException ex) {
-            //dati non validi o codice duplicato: il form resta aperto
+            //dati non validi o email duplicata: il form resta aperto
             Avvisi.errore(ex.getMessage());
         }
 

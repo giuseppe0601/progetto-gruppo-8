@@ -4,7 +4,7 @@
  *
  * @author Giuseppe Guerriero
  *
- * 
+ *
  */
 package it.unisa.diem.softeng.gestioneprenotazioni.controller;
 
@@ -121,8 +121,8 @@ public class AuleViewController implements Initializable {
      * @brief Prepara la scheda dopo il caricamento dell'FXML.
      *
      * Collega le colonne agli attributi di Aula, imposta i binding che attivano
-     * e disattivano pulsanti e campi, e registra i listener della ricerca.
-     * Il gestore qui non c'è ancora: arriva dopo, con #inizializza.
+     * e disattivano pulsanti e campi, e registra i listener della ricerca. Il
+     * gestore qui non c'è ancora: arriva dopo, con #inizializza.
      *
      * @param[in] url non usato
      * @param[in] rb non usato
@@ -215,43 +215,43 @@ public class AuleViewController implements Initializable {
     }
 
     /**
-     * @brief Ricarica la tabella dal gestore.
+     * @brief Aggiorna la tabella delle aule in base ai campi di ricerca.
      *
-     * Usa un criterio di ricerca alla volta, nell'ordine nome, codice, capienza
-     * minima. Se tutti i campi di ricerca sono vuoti mostra tutte le aule. Se
-     * la capienza non è un numero la tabella resta vuota.
+     * Legge nome, codice e capienza minima dai campi di ricerca e mostra le
+     * aule che rispettano tutti i criteri compilati, usando GestoreAule#cerca.
+     * Con tutti i campi vuoti la tabella mostra tutte le aule. Se la capienza 
+     * inserita non è un numero, la tabella resta vuota.
+     *
+     * @post auleList contiene le aule che rispettano i criteri di ricerca.
      */
     public void aggiorna() {
 
-        String nome = cercaNomeField.getText();
-        String codice = cercaCodiceField.getText();
-        String capienza = cercaCapienzaField.getText();
+        String nome = cercaNomeField.getText().trim();
 
-        // Ricerca per nome
-        if (!nome.isEmpty()) {
-            auleList.setAll(gestoreAule.cerca(nome));
-            return;
-        }
+        String codice = cercaCodiceField.getText().trim();
 
-        // Ricerca per codice
-        if (!codice.isEmpty()) {
-            auleList.setAll(gestoreAule.cerca(codice));
-            return;
-        }
+        String capienza = cercaCapienzaField.getText().trim();
 
-        // Ricerca per capienza minima
-        if (!capienza.isEmpty()) {
-            try {
-                auleList.setAll(gestoreAule.cercaPerCapienza(Integer.parseInt(capienza)));
-            } catch (NumberFormatException e) {
-                // Se capienza non è un numero la tabella non deve mostrare nulla
-                auleList.clear();
+        int capienzaMinima;
+
+        try {
+            // Se il campo capienza è vuoto non si filtra per capienza
+
+            if (capienza.isEmpty()) {
+
+                capienzaMinima = 0;
+
+            } else {
+                capienzaMinima = Integer.parseInt(capienza);
             }
-            return;
-        }
 
-        // Nessuna ricerca: mostra tutte le aule
-        auleList.setAll(gestoreAule.getAule());
+            // Applica insieme tutti i criteri
+            auleList.setAll(gestoreAule.cerca(nome, codice, capienzaMinima));
+
+        } catch (NumberFormatException e) {
+            // Se la capienza non è un numero la tabella non mostra nulla
+            auleList.clear();
+        }
     }
 
     /**
@@ -297,8 +297,8 @@ public class AuleViewController implements Initializable {
      * @brief Elimina l'aula selezionata dopo la conferma dell'utente.
      *
      * Insieme all'aula vengono eliminate le sue prenotazioni future: il
-     * messaggio di conferma dice quante sono
-     * (vedi GestoreAule#contaPrenotazioniFuture).
+     * messaggio di conferma dice quante sono (vedi
+     * GestoreAule#contaPrenotazioniFuture).
      *
      * @param[in] event evento del pulsante Elimina
      * @pre Un'aula è selezionata nella tabella.
@@ -348,8 +348,8 @@ public class AuleViewController implements Initializable {
 
         //piano e capienza arrivano come testo
         try {
-            piano = Integer.parseInt(pianoField.getText());
-            capienza = Integer.parseInt(capienzaField.getText());
+            piano = Integer.parseInt(pianoField.getText().trim());
+            capienza = Integer.parseInt(capienzaField.getText().trim());
         } catch (NumberFormatException ex) {
             Avvisi.errore("Piano e capienza devono essere numeri interi.");
             return;
@@ -390,6 +390,8 @@ public class AuleViewController implements Initializable {
     @FXML
     private void annullaAula(ActionEvent event) {
 
+        auleTable.getSelectionModel().clearSelection();
+        
         chiudiForm();
 
     }
