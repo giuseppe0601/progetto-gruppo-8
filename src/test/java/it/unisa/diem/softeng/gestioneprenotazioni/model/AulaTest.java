@@ -91,6 +91,11 @@ public class AulaTest {
         // capienza zero o negativa: deve lanciare l'eccezione
         assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("P3", "Aula Zero", "Edificio G", 1, 0));
         assertThrows(DatiNonValidiException.class, () -> aula.aggiornaDati("P3", "Aula Zero", "Edificio G", 1, -5));
+        
+        //campo vuoto
+        assertThrows(DatiNonValidiException.class, () -> new Aula("   ", "Aula", "Edificio E", 0, 30));
+        assertThrows(DatiNonValidiException.class, () -> new Aula("P9", "  ", "Edificio E", 0, 30));
+        assertThrows(DatiNonValidiException.class, () -> new Aula("P9", "Aula", " ", 0, 30));
 
         // dopo l'errore l'aula deve essere rimasta com'era
         assertEquals("P2", aula.getCodice());
